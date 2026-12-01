@@ -60,6 +60,7 @@ export const SENSITIVE_SETTINGS_KEYS = [
   'deepseekKey',
   'openrouterKey',
   'orcarouterKey',
+  'morseKey',
   'apirouteKey',
   'lmstudioKey',
   'ollamaKey',

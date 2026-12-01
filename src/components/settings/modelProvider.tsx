@@ -11,6 +11,7 @@ import { GoogleConfig } from './modelProvider/GoogleConfig'
 import { AzureConfig } from './modelProvider/AzureConfig'
 import { OpenRouterConfig } from './modelProvider/OpenRouterConfig'
 import { OrcaRouterConfig } from './modelProvider/OrcaRouterConfig'
+import { MorseConfig } from './modelProvider/MorseConfig'
 import { APIRouteConfig } from './modelProvider/APIRouteConfig'
 import { MultiModalToggle } from './modelProvider/MultiModalToggle'
 import { useModelProviderState } from './modelProvider/hooks/useModelProviderState'
@@ -97,6 +98,15 @@ const ModelProvider = () => {
         return (
           <OrcaRouterConfig
             orcarouterKey={state.orcarouterKey}
+            selectAIModel={state.selectAIModel}
+            enableMultiModal={state.enableMultiModal}
+          />
+        )
+
+      case 'morse':
+        return (
+          <MorseConfig
+            morseKey={state.morseKey}
             selectAIModel={state.selectAIModel}
             enableMultiModal={state.enableMultiModal}
           />

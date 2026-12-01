@@ -18,6 +18,7 @@ export type VercelCloudAIService =
   | 'deepseek'
   | 'openrouter'
   | 'orcarouter'
+  | 'morse'
   | 'apiroute'
   | 'lmstudio'
   | 'ollama'
@@ -45,6 +46,7 @@ export const isVercelCloudAIService = (
     'deepseek',
     'openrouter',
     'orcarouter',
+    'morse',
     'apiroute',
   ]
   return cloudServices.includes(service as VercelCloudAIService)
@@ -80,6 +82,7 @@ export const AI_SERVICES = [
   'deepseek',
   'openrouter',
   'orcarouter',
+  'morse',
   'apiroute',
   'lmstudio',
   'ollama',
@@ -102,6 +105,7 @@ export interface AIServiceConfig {
   fireworks: { key: string; model: string }
   openrouter: { key: string; model: string }
   orcarouter: { key: string; model: string }
+  morse: { key: string; model: string }
   apiroute: { key: string; model: string }
   dify: {
     key: string

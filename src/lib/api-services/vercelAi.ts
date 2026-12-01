@@ -111,6 +111,15 @@ export function createAIRegistry(
         apiKey: params.apiKey,
       }) as unknown as ReturnType<typeof createOpenAI>
       break
+    case 'morse':
+      // createOpenAIはResponses API（/v1/responses）を使うため、
+      // Chat Completions APIで通信するOpenAI互換プロバイダーとして登録する
+      providers.morse = createOpenAICompatible({
+        name: 'morse',
+        baseURL: 'https://inference.trymorse.ai/v1',
+        apiKey: params.apiKey,
+      }) as unknown as ReturnType<typeof createOpenAI>
+      break
     case 'apiroute':
       // createOpenAIはResponses API（/v1/responses）を使うため、
       // Chat Completions APIで通信するOpenAI互換プロバイダーとして登録する

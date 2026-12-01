@@ -86,6 +86,7 @@ interface APIKeys {
   deepseekKey: string
   openrouterKey: string
   orcarouterKey: string
+  morseKey: string
   apirouteKey: string
   lmstudioKey: string
   ollamaKey: string
@@ -387,6 +388,7 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   deepseekKey: '',
   openrouterKey: '',
   orcarouterKey: '',
+  morseKey: '',
   apirouteKey: '',
   lmstudioKey: '',
   ollamaKey: '',
@@ -1219,6 +1221,7 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   deepseekKey: state.deepseekKey,
   openrouterKey: state.openrouterKey,
   orcarouterKey: state.orcarouterKey,
+  morseKey: state.morseKey,
   apirouteKey: state.apirouteKey,
   lmstudioKey: state.lmstudioKey,
   ollamaKey: state.ollamaKey,

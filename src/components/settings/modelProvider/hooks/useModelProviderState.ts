@@ -36,6 +36,7 @@ export const useModelProviderState = () => {
   const deepseekKey = settingsStore((s) => s.deepseekKey)
   const openrouterKey = settingsStore((s) => s.openrouterKey)
   const orcarouterKey = settingsStore((s) => s.orcarouterKey)
+  const morseKey = settingsStore((s) => s.morseKey)
   const apirouteKey = settingsStore((s) => s.apirouteKey)
   const maxPastMessages = settingsStore((s) => s.maxPastMessages)
   const temperature = settingsStore((s) => s.temperature)
@@ -117,6 +118,7 @@ export const useModelProviderState = () => {
     deepseekKey,
     openrouterKey,
     orcarouterKey,
+    morseKey,
     apirouteKey,
     maxPastMessages,
     temperature,

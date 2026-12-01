@@ -123,6 +123,7 @@ AITuberKitは、誰でも簡単にAIキャラクターとチャットできるWe
 - DeepSeek
 - OpenRouter
 - OrcaRouter
+- Morse
 - API Route
 
 ### 対応音声合成エンジン

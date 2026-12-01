@@ -15,6 +15,7 @@ const aiServiceLogos: Record<AIService, string> = {
   deepseek: '/images/ai-logos/deepseek.svg',
   openrouter: '/images/ai-logos/openrouter.svg',
   orcarouter: '/images/ai-logos/orcarouter.svg',
+  morse: '/images/ai-logos/morse.svg',
   apiroute: '/images/ai-logos/api-route.svg',
   lmstudio: '/images/ai-logos/lmstudio.svg',
   ollama: '/images/ai-logos/ollama.svg',

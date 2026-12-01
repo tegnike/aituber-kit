@@ -35,6 +35,7 @@ export async function getAIChatResponseStream(
     case 'deepseek':
     case 'openrouter':
     case 'orcarouter':
+    case 'morse':
     case 'apiroute':
     case 'lmstudio':
     case 'ollama':
