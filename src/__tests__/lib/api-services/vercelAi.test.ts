@@ -121,6 +121,16 @@ describe('vercelAi service helpers', () => {
       expect(mockCreateProviderRegistry).toHaveBeenCalled()
     })
 
+    it('creates morse registry as an OpenAI-compatible provider', () => {
+      createAIRegistry('morse', { apiKey: 'test-key' })
+      expect(createOpenAICompatible).toHaveBeenCalledWith({
+        name: 'morse',
+        baseURL: 'https://inference.trymorse.ai/v1',
+        apiKey: 'test-key',
+      })
+      expect(mockCreateProviderRegistry).toHaveBeenCalled()
+    })
+
     it('routes API Route models unchanged through the compatible registry', () => {
       const registry = createAIRegistry('apiroute', { apiKey: 'route-key' })
       expect(createOpenAICompatible).toHaveBeenCalledWith({

@@ -123,6 +123,7 @@ For detailed usage and configuration instructions, please visit the [Documentati
 - DeepSeek
 - OpenRouter
 - OrcaRouter
+- Morse
 - API Route
 
 ### Supported Voice Synthesis Engines

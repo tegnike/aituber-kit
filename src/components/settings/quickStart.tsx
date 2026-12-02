@@ -188,6 +188,8 @@ const QuickStart = () => {
         return modelState.openrouterKey
       case 'orcarouter':
         return modelState.orcarouterKey
+      case 'morse':
+        return modelState.morseKey
       case 'apiroute':
         return modelState.apirouteKey
       case 'dify':
@@ -237,6 +239,9 @@ const QuickStart = () => {
         break
       case 'orcarouter':
         settingsStore.setState({ orcarouterKey: value })
+        break
+      case 'morse':
+        settingsStore.setState({ morseKey: value })
         break
       case 'apiroute':
         settingsStore.setState({ apirouteKey: value })
@@ -334,6 +339,19 @@ const QuickStart = () => {
                 value={modelState.selectAIModel}
                 onChange={(e) => handleModelChange(e.target.value)}
                 placeholder="openai/gpt-4o-mini"
+              />
+            </LabeledField>
+          </div>
+        )
+      case 'morse':
+        return (
+          <div className={quickGridClassName}>
+            <LabeledField label={t('SelectModel')}>
+              <input
+                className={inputClassName}
+                value={modelState.selectAIModel}
+                onChange={(e) => handleModelChange(e.target.value)}
+                placeholder="deepseek/deepseek-v4.1-flash"
               />
             </LabeledField>
           </div>

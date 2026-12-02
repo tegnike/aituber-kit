@@ -123,6 +123,7 @@ Szczegółowe instrukcje użytkowania i konfiguracji można znaleźć w [dokumen
 - DeepSeek
 - OpenRouter
 - OrcaRouter
+- Morse
 - API Route
 
 ### Obsługiwane silniki syntezy mowy

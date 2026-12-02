@@ -79,6 +79,7 @@ const SlideConvert: React.FC<SlideConvertProps> = ({ onFolderUpdate }) => {
     else if (aiService === 'deepseek') apiKey = settings.deepseekKey
     else if (aiService === 'openrouter') apiKey = settings.openrouterKey
     else if (aiService === 'orcarouter') apiKey = settings.orcarouterKey
+    else if (aiService === 'morse') apiKey = settings.morseKey
     else if (aiService === 'apiroute') apiKey = settings.apirouteKey
     else if (aiService === 'dify') apiKey = settings.difyKey
 
