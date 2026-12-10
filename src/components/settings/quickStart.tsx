@@ -190,6 +190,8 @@ const QuickStart = () => {
         return modelState.orcarouterKey
       case 'apiroute':
         return modelState.apirouteKey
+      case 'nodecode':
+        return modelState.nodecodeKey
       case 'dify':
         return modelState.difyKey
       default:
@@ -240,6 +242,9 @@ const QuickStart = () => {
         break
       case 'apiroute':
         settingsStore.setState({ apirouteKey: value })
+        break
+      case 'nodecode':
+        settingsStore.setState({ nodecodeKey: value })
         break
       case 'dify':
         settingsStore.setState({ difyKey: value })

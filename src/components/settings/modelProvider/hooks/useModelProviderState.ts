@@ -37,6 +37,7 @@ export const useModelProviderState = () => {
   const openrouterKey = settingsStore((s) => s.openrouterKey)
   const orcarouterKey = settingsStore((s) => s.orcarouterKey)
   const apirouteKey = settingsStore((s) => s.apirouteKey)
+  const nodecodeKey = settingsStore((s) => s.nodecodeKey)
   const maxPastMessages = settingsStore((s) => s.maxPastMessages)
   const temperature = settingsStore((s) => s.temperature)
   const maxTokens = settingsStore((s) => s.maxTokens)
@@ -118,6 +119,7 @@ export const useModelProviderState = () => {
     openrouterKey,
     orcarouterKey,
     apirouteKey,
+    nodecodeKey,
     maxPastMessages,
     temperature,
     maxTokens,

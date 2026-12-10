@@ -59,6 +59,13 @@ export function buildReasoningProviderOptions(
     ) {
       return { anthropic: { thinking: { type: 'disabled' } } }
     }
+    if (
+      service === 'nodecode' &&
+      !customModel &&
+      getReasoningByDefault('nodecode', model) === 'disableable'
+    ) {
+      return { nodecode: { reasoningEffort: 'none' } }
+    }
     return undefined
   }
 
@@ -200,6 +207,20 @@ export function buildReasoningProviderOptions(
             thinkingBudget: reasoningTokenBudget,
             includeThoughts: true,
           },
+        },
+      }
+    }
+
+    case 'nodecode': {
+      const supportedEfforts = getReasoningEfforts(
+        'nodecode',
+        model,
+        customModel
+      )
+      if (supportedEfforts.length === 0) return undefined
+      return {
+        nodecode: {
+          reasoningEffort: normalizeEffort(supportedEfforts, reasoningEffort),
         },
       }
     }

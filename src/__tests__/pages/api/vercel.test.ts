@@ -255,6 +255,69 @@ describe('/api/ai/vercel handler', () => {
     })
   })
 
+  describe('Nodecode credentials', () => {
+    beforeEach(() => {
+      delete process.env.NODECODE_KEY
+      delete process.env.NODECODE_API_KEY
+      mockModifyMessages.mockReturnValue([
+        { role: 'user', content: 'hi' },
+      ] as any)
+      mockGenerateAiText.mockResolvedValue(
+        new Response('done', { status: 200 })
+      )
+    })
+
+    const request = (apiKey = '', model = 'nodecode-cyber-v1') =>
+      createMocks({
+        method: 'POST',
+        body: {
+          messages: [],
+          apiKey,
+          aiService: 'nodecode',
+          model,
+          stream: false,
+        },
+      })
+
+    it('guards a server NODECODE_API_KEY using the existing access policy', async () => {
+      process.env.NODECODE_API_KEY = 'sk-nc-server-key'
+      const { req, res } = request()
+      await handler(req as any, res as any)
+      expect(res._getStatusCode()).toBe(403)
+      expect(res._getJSONData().errorCode).toBe('ServerSecretAccessDenied')
+      expect(mockCreateAIRegistry).not.toHaveBeenCalled()
+    })
+
+    it('uses server NODECODE_API_KEY when access is explicitly allowed', async () => {
+      process.env.NODECODE_API_KEY = 'sk-nc-server-key'
+      process.env.AITUBERKIT_SERVER_SECRET_ACCESS_MODE = 'unprotected'
+      const { req, res } = request()
+      await handler(req as any, res as any)
+      expect(res._getStatusCode()).toBe(200)
+      expect(mockCreateAIRegistry).toHaveBeenCalledWith(
+        'nodecode',
+        expect.objectContaining({ apiKey: 'sk-nc-server-key' })
+      )
+      expect(mockGenerateAiText).toHaveBeenCalledWith(
+        expect.objectContaining({
+          service: 'nodecode',
+          model: 'nodecode-cyber-v1',
+        })
+      )
+    })
+
+    it('prefers the user key over server NODECODE_API_KEY', async () => {
+      process.env.NODECODE_API_KEY = 'sk-nc-server-key'
+      const { req, res } = request('sk-nc-user-key')
+      await handler(req as any, res as any)
+      expect(res._getStatusCode()).toBe(200)
+      expect(mockCreateAIRegistry).toHaveBeenCalledWith(
+        'nodecode',
+        expect.objectContaining({ apiKey: 'sk-nc-user-key' })
+      )
+    })
+  })
+
   it.each(['ollama', 'lmstudio'])(
     'allows same-machine %s loopback URLs by default',
     async (aiService) => {

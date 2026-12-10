@@ -117,6 +117,29 @@ describe('vercelAIChat', () => {
       )
     })
 
+    it('sends the selected Nodecode key and model ID', async () => {
+      const getState = settingsStore.getState as jest.Mock
+      getState.mockReturnValue({
+        ...getState(),
+        selectAIService: 'nodecode',
+        nodecodeKey: 'sk-nc-test-key',
+        selectAIModel: 'nodecode-cyber-v1',
+      })
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: jest.fn().mockResolvedValue({ text: 'response' }),
+      })
+      await getVercelAIChatResponse(testMessages)
+      expect(mockFetch.mock.calls[0][0]).toBe('/api/ai/vercel')
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual(
+        expect.objectContaining({
+          aiService: 'nodecode',
+          apiKey: 'sk-nc-test-key',
+          model: 'nodecode-cyber-v1',
+        })
+      )
+    })
+
     it('正常なレスポンスを処理する', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
