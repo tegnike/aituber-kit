@@ -28,6 +28,7 @@ export const aiServiceOptions: AIServiceConfig[] = [
   { value: 'openrouter', label: 'OpenRouter' },
   { value: 'orcarouter', label: 'OrcaRouter' },
   { value: 'apiroute', label: 'API Route' },
+  { value: 'nodecode', label: 'Nodecode' },
   { value: 'lmstudio', label: 'LM Studio' },
   { value: 'ollama', label: 'Ollama' },
   { value: 'dify', label: 'Dify' },
@@ -158,6 +159,15 @@ export const getServiceConfigByKey = (
     linkLabel: t('APIRouteDashboardLink', 'API Route Dashboard'),
     showMultiModalToggle: true,
     customModelValidation: false,
+  },
+  nodecode: {
+    value: 'nodecode',
+    label: 'Nodecode',
+    keyLabel: t('NodecodeAPIKeyLabel', 'Nodecode API Key'),
+    keyPlaceholder: 'sk-nc-...',
+    linkUrl: 'https://nodecode.ai/docs/cyber',
+    linkLabel: 'Nodecode',
+    showMultiModalToggle: true,
   },
   lmstudio: {
     value: 'lmstudio',

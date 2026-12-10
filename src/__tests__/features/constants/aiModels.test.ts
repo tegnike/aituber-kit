@@ -10,6 +10,7 @@ import {
   getOpenAIAudioModels,
   getOpenAIWhisperModels,
   getOpenAITTSModels,
+  getReasoningByDefault,
   getReasoningEfforts,
   isMultiModalModel,
   isMultiModalModelWithToggle,
@@ -42,6 +43,7 @@ describe('aiModels', () => {
     'openrouter',
     'orcarouter',
     'apiroute',
+    'nodecode',
     'lmstudio',
     'ollama',
     'dify',
@@ -406,6 +408,24 @@ describe('aiModels', () => {
       const b = getOpenAIRealtimeModels()
       expect(a).not.toBe(b)
       expect(a).toEqual(b)
+    })
+  })
+
+  describe('nodecode model metadata', () => {
+    it('defines nodecode-cyber-v1 as default multimodal reasoning model', () => {
+      expect(getDefaultModel('nodecode')).toBe('nodecode-cyber-v1')
+      expect(getModels('nodecode')).toEqual(['nodecode-cyber-v1'])
+      expect(isMultiModalModel('nodecode', 'nodecode-cyber-v1')).toBe(true)
+      expect(isReasoningModel('nodecode', 'nodecode-cyber-v1')).toBe(true)
+      expect(getReasoningEfforts('nodecode', 'nodecode-cyber-v1')).toEqual([
+        'none',
+        'low',
+        'medium',
+        'high',
+      ])
+      expect(getReasoningByDefault('nodecode', 'nodecode-cyber-v1')).toBe(
+        'disableable'
+      )
     })
   })
 })

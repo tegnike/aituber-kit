@@ -352,6 +352,7 @@ const ModelProvider = () => {
           perplexity: state.perplexityKey,
           fireworks: state.fireworksKey,
           deepseek: state.deepseekKey,
+          nodecode: state.nodecodeKey,
         }
 
         return (

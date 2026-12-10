@@ -132,6 +132,19 @@ describe('vercelAi service helpers', () => {
       expect(mockLanguageModel).toHaveBeenCalledWith('apiroute:gpt-6.1-sol')
     })
 
+    it('creates nodecode registry as an OpenAI-compatible provider', () => {
+      const registry = createAIRegistry('nodecode', { apiKey: 'sk-nc-test' })
+      expect(createOpenAICompatible).toHaveBeenCalledWith({
+        name: 'nodecode',
+        baseURL: 'https://api.nodecode.ai/v1',
+        apiKey: 'sk-nc-test',
+      })
+      getLanguageModel(registry as any, 'nodecode', 'nodecode-cyber-v1')
+      expect(mockLanguageModel).toHaveBeenCalledWith(
+        'nodecode:nodecode-cyber-v1'
+      )
+    })
+
     it('returns null for custom-api service', () => {
       const registry = createAIRegistry('custom-api', {})
       expect(registry).toBeNull()

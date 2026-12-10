@@ -61,6 +61,7 @@ export const GenericAIServiceConfig = ({
         fireworks: 'fireworksKey',
         deepseek: 'deepseekKey',
         openrouter: 'openrouterKey',
+        nodecode: 'nodecodeKey',
       }
 
       const stateKey = keyMap[service]

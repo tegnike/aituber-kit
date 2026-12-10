@@ -56,6 +56,8 @@ describe('API Route slide conversion access', () => {
     process.env = { ...originalEnv }
     delete process.env.APIROUTE_KEY
     delete process.env.APIROUTE_API_KEY
+    delete process.env.NODECODE_KEY
+    delete process.env.NODECODE_API_KEY
     process.env.AITUBERKIT_SERVER_SECRET_ACCESS_MODE = 'disabled'
   })
 
@@ -66,7 +68,8 @@ describe('API Route slide conversion access', () => {
   const convert = async (
     apiKey = '',
     aiService = 'apiroute',
-    authorization = ''
+    authorization = '',
+    model = aiService === 'nodecode' ? 'nodecode-cyber-v1' : 'gpt-4o'
   ) => {
     let parsed: Promise<unknown> = Promise.resolve()
     jest.mocked(formidable).mockReturnValue({
@@ -78,7 +81,7 @@ describe('API Route slide conversion access', () => {
               folderName: ['slides'],
               aiService: [aiService],
               apiKey: [apiKey],
-              model: ['gpt-4o'],
+              model: [model],
               selectLanguage: ['en'],
               enableMultiModal: ['true'],
             },
@@ -155,5 +158,39 @@ describe('API Route slide conversion access', () => {
       errorCode: 'EmptyAPIKey',
     })
     expect(fs.readFileSync).not.toHaveBeenCalled()
+  })
+
+  it.each(['NODECODE_API_KEY', 'NODECODE_KEY'])(
+    'resolves %s only on the server for Nodecode slide conversion',
+    async (envName) => {
+      process.env[envName] = 'sk-nc-server-only-key'
+      process.env.AITUBERKIT_SERVER_SECRET_ACCESS_MODE = 'unprotected'
+      const res = await convert('', 'nodecode')
+      expect(res._getStatusCode()).toBe(200)
+      expect(createOpenAICompatible).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'nodecode',
+          baseURL: 'https://api.nodecode.ai/v1',
+          apiKey: 'sk-nc-server-only-key',
+        })
+      )
+    }
+  )
+
+  it('blocks unauthorized Nodecode server-key use in disabled mode', async () => {
+    process.env.NODECODE_API_KEY = 'sk-nc-server-only-key'
+    const res = await convert('', 'nodecode')
+    expect(res._getStatusCode()).toBe(403)
+    expect(fs.readFileSync).not.toHaveBeenCalled()
+    expect(createOpenAICompatible).not.toHaveBeenCalled()
+  })
+
+  it('returns EmptyAPIKey for Nodecode when neither browser nor server key exists', async () => {
+    const res = await convert('', 'nodecode')
+    expect(res._getStatusCode()).toBe(400)
+    expect(res._getJSONData()).toEqual({
+      error: 'Empty API Key',
+      errorCode: 'EmptyAPIKey',
+    })
   })
 })

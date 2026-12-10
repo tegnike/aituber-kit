@@ -193,6 +193,12 @@ export async function createSlideLine(
         baseURL: 'https://global.api-route.com/v1',
         apiKey,
       }),
+    nodecode: () =>
+      createOpenAICompatible({
+        name: 'nodecode',
+        baseURL: 'https://api.nodecode.ai/v1',
+        apiKey,
+      }),
     // 他のプロバイダーは必要に応じて追加
   }
 
@@ -255,6 +261,9 @@ export async function createSlideLine(
           },
         ],
         output: 'no-schema',
+        ...(aiService === 'nodecode'
+          ? { providerOptions: { nodecode: { reasoningEffort: 'none' } } }
+          : {}),
       })
     }
   } catch (error) {
@@ -296,12 +305,16 @@ async function handler(
     const enableMultiModal = getField('enableMultiModal') === 'true'
 
     let usesServerSecret = false
-    if (aiService === 'apiroute' && !apiKey) {
-      apiKey = process.env.APIROUTE_KEY || process.env.APIROUTE_API_KEY || ''
+    if ((aiService === 'apiroute' || aiService === 'nodecode') && !apiKey) {
+      const envPrefix = aiService.toUpperCase()
+      apiKey =
+        process.env[`${envPrefix}_KEY`] ||
+        process.env[`${envPrefix}_API_KEY`] ||
+        ''
       usesServerSecret = Boolean(apiKey)
     }
     if (!gate.guardServerSecret(usesServerSecret)) return
-    if (aiService === 'apiroute' && !apiKey) {
+    if ((aiService === 'apiroute' || aiService === 'nodecode') && !apiKey) {
       res.status(400).json({ error: 'Empty API Key', errorCode: 'EmptyAPIKey' })
       return
     }

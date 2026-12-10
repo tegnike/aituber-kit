@@ -448,4 +448,61 @@ describe('buildReasoningProviderOptions', () => {
       })
     })
   })
+
+  describe('Nodecode', () => {
+    it('disables default reasoning for nodecode-cyber-v1 when reasoningMode is false', () => {
+      expect(
+        buildReasoningProviderOptions(
+          'nodecode',
+          'nodecode-cyber-v1',
+          false,
+          'medium',
+          8192
+        )
+      ).toEqual({
+        nodecode: { reasoningEffort: 'none' },
+      })
+    })
+
+    it('does not force reasoningEffort none for custom Nodecode models when reasoningMode is false', () => {
+      expect(
+        buildReasoningProviderOptions(
+          'nodecode',
+          'custom-model',
+          false,
+          'medium',
+          8192,
+          true
+        )
+      ).toBeUndefined()
+    })
+
+    it('passes supported reasoningEffort when reasoningMode is true', () => {
+      expect(
+        buildReasoningProviderOptions(
+          'nodecode',
+          'nodecode-cyber-v1',
+          true,
+          'high',
+          8192
+        )
+      ).toEqual({
+        nodecode: { reasoningEffort: 'high' },
+      })
+    })
+
+    it('normalizes unsupported effort values to medium for nodecode-cyber-v1', () => {
+      expect(
+        buildReasoningProviderOptions(
+          'nodecode',
+          'nodecode-cyber-v1',
+          true,
+          'xhigh',
+          8192
+        )
+      ).toEqual({
+        nodecode: { reasoningEffort: 'medium' },
+      })
+    })
+  })
 })

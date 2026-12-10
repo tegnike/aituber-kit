@@ -120,6 +120,13 @@ export function createAIRegistry(
         apiKey: params.apiKey,
       }) as unknown as ReturnType<typeof createOpenAI>
       break
+    case 'nodecode':
+      providers.nodecode = createOpenAICompatible({
+        name: 'nodecode',
+        baseURL: 'https://api.nodecode.ai/v1',
+        apiKey: params.apiKey,
+      }) as unknown as ReturnType<typeof createOpenAI>
+      break
     case 'lmstudio':
       providers.lmstudio = createOpenAICompatible({
         name: 'lmstudio',

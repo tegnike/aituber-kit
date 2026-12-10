@@ -27,6 +27,7 @@ jest.mock('@/features/stores/settings', () => ({
       deepseekKey: '',
       openrouterKey: '',
       apirouteKey: 'api-route-test-key',
+      nodecodeKey: 'sk-nc-test-key',
       difyKey: '',
     })),
     setState: jest.fn(),
@@ -50,10 +51,18 @@ jest.mock('react-i18next', () => ({
 // Mock aiModels
 jest.mock('@/features/constants/aiModels', () => ({
   getDefaultModel: jest.fn((service) =>
-    service === 'apiroute' ? '' : 'gpt-4o'
+    service === 'apiroute'
+      ? ''
+      : service === 'nodecode'
+        ? 'nodecode-cyber-v1'
+        : 'gpt-4o'
   ),
   getMultiModalModels: jest.fn((service) =>
-    service === 'apiroute' ? [] : ['gpt-4o', 'gpt-4o-mini']
+    service === 'apiroute'
+      ? []
+      : service === 'nodecode'
+        ? ['nodecode-cyber-v1']
+        : ['gpt-4o', 'gpt-4o-mini']
   ),
   isMultiModalAvailable: jest.fn((service, _model, enabled) =>
     service === 'apiroute' ? enabled : true
@@ -241,4 +250,51 @@ describe('SlideConvert', () => {
       expect(global.fetch).not.toHaveBeenCalled()
     }
   )
+
+  it('submits Nodecode slide conversion with nodecodeKey and nodecode-cyber-v1', async () => {
+    mockSettingsStore.mockImplementation((selector) =>
+      selector({
+        selectAIService: 'nodecode',
+        selectLanguage: 'ja',
+        selectAIModel: 'nodecode-cyber-v1',
+        enableMultiModal: true,
+        customModel: false,
+      } as any)
+    )
+    global.fetch = jest.fn().mockResolvedValue({ ok: true })
+    render(<SlideConvert onFolderUpdate={mockOnFolderUpdate} />)
+    submitPdf()
+
+    await waitFor(() => expect(mockOnFolderUpdate).toHaveBeenCalledTimes(1))
+    const body = (global.fetch as jest.Mock).mock.calls[0][1].body as FormData
+    expect(body.get('aiService')).toBe('nodecode')
+    expect(body.get('apiKey')).toBe('sk-nc-test-key')
+    expect(body.get('model')).toBe('nodecode-cyber-v1')
+  })
+
+  it('allows Nodecode slide requests with no browser key for server-side resolution', async () => {
+    mockSettingsStore.mockImplementation((selector) =>
+      selector({
+        selectAIService: 'nodecode',
+        selectLanguage: 'ja',
+        selectAIModel: 'nodecode-cyber-v1',
+        enableMultiModal: true,
+        customModel: false,
+      } as any)
+    )
+    const currentSettings = settingsStore.getState()
+    jest.mocked(settingsStore.getState).mockReturnValueOnce({
+      ...currentSettings,
+      nodecodeKey: '',
+    })
+    global.fetch = jest.fn().mockResolvedValue({ ok: true })
+    render(<SlideConvert onFolderUpdate={mockOnFolderUpdate} />)
+    submitPdf()
+
+    await waitFor(() => expect(mockOnFolderUpdate).toHaveBeenCalledTimes(1))
+    const body = (global.fetch as jest.Mock).mock.calls[0][1].body as FormData
+    expect(body.get('aiService')).toBe('nodecode')
+    expect(body.get('apiKey')).toBe('')
+    expect(body.get('model')).toBe('nodecode-cyber-v1')
+  })
 })

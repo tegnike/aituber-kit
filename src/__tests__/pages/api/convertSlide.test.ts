@@ -193,4 +193,35 @@ describe('createSlideLine', () => {
     ).rejects.toThrow('does not support multimodal features')
     expect(createOpenAICompatible).not.toHaveBeenCalled()
   })
+
+  it('uses the OpenAI-compatible client with reasoningEffort none for Nodecode slides', async () => {
+    const modelFactory = jest.fn().mockReturnValue('nodecode-vision-model')
+    jest.mocked(createOpenAICompatible).mockReturnValue(modelFactory as any)
+    mockGenerateObject.mockResolvedValue({
+      object: { line: 'a', notes: 'b' },
+    } as any)
+
+    const result = await createSlideLine(
+      baseImage,
+      'sk-nc-slide-key',
+      'nodecode',
+      'nodecode-cyber-v1',
+      'English',
+      null
+    )
+
+    expect(createOpenAICompatible).toHaveBeenCalledWith({
+      name: 'nodecode',
+      baseURL: 'https://api.nodecode.ai/v1',
+      apiKey: 'sk-nc-slide-key',
+    })
+    expect(modelFactory).toHaveBeenCalledWith('nodecode-cyber-v1')
+    expect(mockGenerateObject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'nodecode-vision-model',
+        providerOptions: { nodecode: { reasoningEffort: 'none' } },
+      })
+    )
+    expect(result).toEqual({ line: 'a', notes: 'b' })
+  })
 })

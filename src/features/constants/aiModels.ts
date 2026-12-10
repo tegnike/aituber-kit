@@ -767,6 +767,15 @@ const modelDefinitions: Record<AIService, ModelInfo[]> = {
   openrouter: [],
   orcarouter: [],
   apiroute: [],
+  nodecode: [
+    {
+      name: 'nodecode-cyber-v1',
+      multiModal: true,
+      isDefault: true,
+      reasoningEfforts: ['none', 'low', 'medium', 'high'],
+      reasoningByDefault: 'disableable',
+    },
+  ],
   lmstudio: [],
   ollama: [],
   dify: [],
@@ -1062,6 +1071,7 @@ const serviceReasoningDefaults: Partial<
   xai: { efforts: ['low', 'medium', 'high'], tokenBudget: false },
   groq: { efforts: ['low', 'medium', 'high'], tokenBudget: false },
   deepseek: { efforts: ['high', 'max'], tokenBudget: false },
+  nodecode: { efforts: ['none', 'low', 'medium', 'high'], tokenBudget: false },
   mistralai: { efforts: ['none', 'low', 'high', 'max'], tokenBudget: false },
   cohere: { efforts: [], tokenBudget: true },
   ollama: { efforts: ['none', 'low', 'medium', 'high'], tokenBudget: false },

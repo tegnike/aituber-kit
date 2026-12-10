@@ -80,12 +80,13 @@ const SlideConvert: React.FC<SlideConvertProps> = ({ onFolderUpdate }) => {
     else if (aiService === 'openrouter') apiKey = settings.openrouterKey
     else if (aiService === 'orcarouter') apiKey = settings.orcarouterKey
     else if (aiService === 'apiroute') apiKey = settings.apirouteKey
+    else if (aiService === 'nodecode') apiKey = settings.nodecodeKey
     else if (aiService === 'dify') apiKey = settings.difyKey
 
     if (
       !file ||
       !folderName ||
-      (!apiKey && aiService !== 'apiroute') ||
+      (!apiKey && aiService !== 'apiroute' && aiService !== 'nodecode') ||
       !model
     ) {
       addToast({

@@ -127,6 +127,24 @@ describe('settingsStore persistence', () => {
     )
   })
 
+  it('restores the Nodecode selection, model and browser-entered key', () => {
+    process.env.NEXT_PUBLIC_ALWAYS_OVERRIDE_WITH_ENV_VARIABLES = 'false'
+    const settingsStore = loadStore()
+    settingsStore.setState({
+      selectAIService: 'nodecode',
+      selectAIModel: 'nodecode-cyber-v1',
+      nodecodeKey: 'sk-nc-browser-key',
+    })
+    const reloadedStore = loadStore()
+    expect(reloadedStore.getState()).toEqual(
+      expect.objectContaining({
+        selectAIService: 'nodecode',
+        selectAIModel: 'nodecode-cyber-v1',
+        nodecodeKey: 'sk-nc-browser-key',
+      })
+    )
+  })
+
   it('persists user-configurable settings previously omitted from storage', () => {
     process.env.NEXT_PUBLIC_ALWAYS_OVERRIDE_WITH_ENV_VARIABLES = 'false'
     const settingsStore = loadStore()
