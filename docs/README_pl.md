@@ -118,6 +118,7 @@ Szczegółowe instrukcje użytkowania i konfiguracji można znaleźć w [dokumen
 - Fireworks
 - LM Studio
 - Ollama
+- Rapid-MLX
 - Dify
 - xAI
 - DeepSeek

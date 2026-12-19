@@ -769,6 +769,7 @@ const modelDefinitions: Record<AIService, ModelInfo[]> = {
   apiroute: [],
   lmstudio: [],
   ollama: [],
+  rapidmlx: [],
   dify: [],
   'custom-api': [],
 }
@@ -965,6 +966,7 @@ export function isMultiModalModelWithToggle(
       'apiroute',
       'lmstudio',
       'ollama',
+      'rapidmlx',
       'custom-api',
     ].includes(service)
   ) {

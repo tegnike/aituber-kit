@@ -97,7 +97,7 @@ src/
 
 | ルーティング                      | 対応プロバイダー                                                                                                                          |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `vercelAIChat.ts` (Vercel AI SDK) | openai, anthropic, google, azure, xai, groq, cohere, mistralai, perplexity, fireworks, deepseek, openrouter, lmstudio, ollama, custom-api |
+| `vercelAIChat.ts` (Vercel AI SDK) | openai, anthropic, google, azure, xai, groq, cohere, mistralai, perplexity, fireworks, deepseek, openrouter, lmstudio, ollama, rapidmlx, custom-api |
 | `openAIAudioChat.ts`              | openai（audioMode時）                                                                                                                     |
 | `difyChat.ts`                     | dify                                                                                                                                      |
 

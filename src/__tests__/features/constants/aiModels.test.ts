@@ -44,6 +44,7 @@ describe('aiModels', () => {
     'apiroute',
     'lmstudio',
     'ollama',
+    'rapidmlx',
     'dify',
     'custom-api',
   ]
@@ -55,6 +56,7 @@ describe('aiModels', () => {
     'apiroute',
     'lmstudio',
     'ollama',
+    'rapidmlx',
     'dify',
     'custom-api',
   ]
@@ -263,6 +265,7 @@ describe('aiModels', () => {
       'apiroute',
       'lmstudio',
       'ollama',
+      'rapidmlx',
       'custom-api',
     ]
 

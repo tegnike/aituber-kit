@@ -93,6 +93,7 @@ describe('aiChatFactory', () => {
       'openrouter',
       'lmstudio',
       'ollama',
+      'rapidmlx',
       'custom-api',
     ]
 

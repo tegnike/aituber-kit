@@ -113,6 +113,7 @@ const ModelProvider = () => {
 
       case 'lmstudio':
       case 'ollama':
+      case 'rapidmlx':
         return (
           <>
             <div className="my-6">
@@ -131,6 +132,9 @@ const ModelProvider = () => {
                 )}
                 {selectAIService === 'lmstudio' && (
                   <>ex. http://localhost:1234/v1</>
+                )}
+                {selectAIService === 'rapidmlx' && (
+                  <>ex. http://localhost:8000/v1</>
                 )}
               </div>
               <input

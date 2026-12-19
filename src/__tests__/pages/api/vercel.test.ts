@@ -255,7 +255,7 @@ describe('/api/ai/vercel handler', () => {
     })
   })
 
-  it.each(['ollama', 'lmstudio'])(
+  it.each(['ollama', 'lmstudio', 'rapidmlx'])(
     'allows same-machine %s loopback URLs by default',
     async (aiService) => {
       mockModifyMessages.mockReturnValue([
@@ -267,7 +267,9 @@ describe('/api/ai/vercel handler', () => {
       const localLlmUrl =
         aiService === 'ollama'
           ? 'http://127.0.0.1:11434'
-          : 'http://localhost:1234/v1'
+          : aiService === 'rapidmlx'
+            ? 'http://localhost:8000/v1'
+            : 'http://localhost:1234/v1'
       const { req, res } = createMocks({
         method: 'POST',
         headers: { host: 'localhost:3000' },

@@ -132,6 +132,15 @@ describe('vercelAi service helpers', () => {
       expect(mockLanguageModel).toHaveBeenCalledWith('apiroute:gpt-6.1-sol')
     })
 
+    it('creates rapidmlx registry with the configured local URL', () => {
+      createAIRegistry('rapidmlx', { baseURL: 'http://localhost:8000/v1' })
+      expect(createOpenAICompatible).toHaveBeenCalledWith({
+        name: 'rapidmlx',
+        baseURL: 'http://localhost:8000/v1',
+      })
+      expect(mockCreateProviderRegistry).toHaveBeenCalled()
+    })
+
     it('returns null for custom-api service', () => {
       const registry = createAIRegistry('custom-api', {})
       expect(registry).toBeNull()

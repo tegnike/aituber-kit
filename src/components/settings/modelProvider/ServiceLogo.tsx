@@ -18,6 +18,7 @@ const aiServiceLogos: Record<AIService, string> = {
   apiroute: '/images/ai-logos/api-route.svg',
   lmstudio: '/images/ai-logos/lmstudio.svg',
   ollama: '/images/ai-logos/ollama.svg',
+  rapidmlx: '/images/ai-logos/rapidmlx.png',
   dify: '/images/ai-logos/dify.svg',
   'custom-api': '/images/ai-logos/custom-api.svg',
 }

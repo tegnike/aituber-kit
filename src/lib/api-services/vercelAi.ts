@@ -132,6 +132,12 @@ export function createAIRegistry(
         baseURL: (params.baseURL ?? '').replace(/\/+$/, '') + '/v1',
       }) as unknown as ReturnType<typeof createOpenAI>
       break
+    case 'rapidmlx':
+      providers.rapidmlx = createOpenAICompatible({
+        name: 'rapidmlx',
+        baseURL: params.baseURL ?? '',
+      }) as unknown as ReturnType<typeof createOpenAI>
+      break
     case 'custom-api':
       // custom-apiは別途処理されるため、ここでは空
       return null

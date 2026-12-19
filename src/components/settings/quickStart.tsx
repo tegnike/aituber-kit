@@ -286,6 +286,7 @@ const QuickStart = () => {
         )
       case 'lmstudio':
       case 'ollama':
+      case 'rapidmlx':
         return (
           <div className={quickGridClassName}>
             <LabeledField label={t('EnterURL')}>
@@ -298,7 +299,9 @@ const QuickStart = () => {
                 placeholder={
                   modelState.selectAIService === 'ollama'
                     ? 'http://localhost:11434'
-                    : 'http://localhost:1234/v1'
+                    : modelState.selectAIService === 'rapidmlx'
+                      ? 'http://localhost:8000/v1'
+                      : 'http://localhost:1234/v1'
                 }
               />
             </LabeledField>

@@ -118,6 +118,7 @@ AITuberKitは、誰でも簡単にAIキャラクターとチャットできるWe
 - Fireworks
 - LM Studio
 - Ollama
+- Rapid-MLX
 - Dify
 - xAI
 - DeepSeek

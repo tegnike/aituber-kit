@@ -38,6 +38,7 @@ export async function getAIChatResponseStream(
     case 'apiroute':
     case 'lmstudio':
     case 'ollama':
+    case 'rapidmlx':
     case 'custom-api':
       return options.signal
         ? getVercelAIChatResponseStream(messages, options)

@@ -10,6 +10,7 @@ const multiModalToggleOnlyServices = new Set<AIService>([
   'apiroute',
   'lmstudio',
   'ollama',
+  'rapidmlx',
   'custom-api',
 ])
 

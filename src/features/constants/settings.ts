@@ -21,9 +21,14 @@ export type VercelCloudAIService =
   | 'apiroute'
   | 'lmstudio'
   | 'ollama'
+  | 'rapidmlx'
   | 'custom-api'
 
-export type VercelLocalAIService = 'lmstudio' | 'ollama' | 'custom-api'
+export type VercelLocalAIService =
+  | 'lmstudio'
+  | 'ollama'
+  | 'rapidmlx'
+  | 'custom-api'
 
 export type VercelAIService = VercelCloudAIService | VercelLocalAIService
 
@@ -57,6 +62,7 @@ export const isVercelLocalAIService = (
   const localServices: VercelLocalAIService[] = [
     'lmstudio',
     'ollama',
+    'rapidmlx',
     'custom-api',
   ]
   return localServices.includes(service as VercelLocalAIService)
@@ -83,6 +89,7 @@ export const AI_SERVICES = [
   'apiroute',
   'lmstudio',
   'ollama',
+  'rapidmlx',
   'custom-api',
   'dify',
 ] as const satisfies readonly AIService[]
@@ -93,6 +100,7 @@ export interface AIServiceConfig {
   google: { key: string; model: string }
   lmstudio: { url: string; model: string }
   ollama: { url: string; model: string }
+  rapidmlx: { url: string; model: string }
   azure: { key: string; model: string }
   xai: { key: string; model: string }
   groq: { key: string; model: string }

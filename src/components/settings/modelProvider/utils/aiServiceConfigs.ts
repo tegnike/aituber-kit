@@ -30,6 +30,7 @@ export const aiServiceOptions: AIServiceConfig[] = [
   { value: 'apiroute', label: 'API Route' },
   { value: 'lmstudio', label: 'LM Studio' },
   { value: 'ollama', label: 'Ollama' },
+  { value: 'rapidmlx', label: 'Rapid-MLX' },
   { value: 'dify', label: 'Dify' },
   { value: 'custom-api', label: 'Custom API' },
 ]
@@ -168,6 +169,12 @@ export const getServiceConfigByKey = (
   ollama: {
     value: 'ollama',
     label: 'Ollama',
+    showMultiModalToggle: true,
+    customModelValidation: false,
+  },
+  rapidmlx: {
+    value: 'rapidmlx',
+    label: 'Rapid-MLX',
     showMultiModalToggle: true,
     customModelValidation: false,
   },
