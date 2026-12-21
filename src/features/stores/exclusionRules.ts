@@ -41,6 +41,7 @@ const changed = (
 
 const JA_ONLY_VOICES: AIVoice[] = [
   'voicevox',
+  'chibi-tts',
   'koeiromap',
   'aivis_speech',
   'aivis_cloud_api',

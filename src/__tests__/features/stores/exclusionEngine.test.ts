@@ -288,6 +288,26 @@ describe('排他エンジン (computeExclusions)', () => {
       expect(corrections.selectVoice).toBe('google')
     })
 
+    it('Chibi TTSの利用中に日本語から韓国語に切り替えるとGoogle TTSに変更する', () => {
+      const prev = createBaseState({
+        selectLanguage: 'ja',
+        selectVoice: 'chibi-tts',
+      })
+      const { corrections } = computeExclusions({ selectLanguage: 'ko' }, prev)
+
+      expect(corrections.selectVoice).toBe('google')
+    })
+
+    it('日本語ではChibi TTSの選択を維持する', () => {
+      const prev = createBaseState({ selectLanguage: 'ja' })
+      const { corrections } = computeExclusions(
+        { selectVoice: 'chibi-tts' },
+        prev
+      )
+
+      expect(corrections.selectVoice).toBeUndefined()
+    })
+
     it('日本語に戻す場合はvoiceを変更しない', () => {
       const prev = createBaseState({
         selectLanguage: 'en',
