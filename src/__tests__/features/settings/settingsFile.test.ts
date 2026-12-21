@@ -135,6 +135,28 @@ describe('settings file export and import', () => {
     }
   })
 
+  it('round-trips chibi-tts presets and rejects unsupported models or voices', () => {
+    const settings = {
+      selectVoice: 'chibi-tts',
+      chibiTtsModel: 'int8',
+      chibiTtsVoice: 'yamato',
+    } as const
+    settingsStore.setState(settings)
+    const exported = createSettingsFileData(false)
+    expect(parseSettingsFile(JSON.stringify(exported)).settings).toMatchObject(
+      settings
+    )
+    for (const key of ['chibiTtsModel', 'chibiTtsVoice']) {
+      const invalid = {
+        ...exported,
+        settings: { ...exported.settings, [key]: 'unknown' },
+      }
+      expect(() => parseSettingsFile(JSON.stringify(invalid))).toThrow(
+        SettingsFileError
+      )
+    }
+  })
+
   it('parses a current settings file', () => {
     const exported = createSettingsFileData(false)
     const parsed = parseSettingsFile(JSON.stringify(exported))

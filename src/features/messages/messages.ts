@@ -27,6 +27,7 @@ export type Talk = {
   message: string
   buffer?: ArrayBuffer
   motion?: string
+  lipSyncMode?: 'peak' | 'rms'
 }
 
 export const splitSentence = (text: string): string[] => {

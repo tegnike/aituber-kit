@@ -131,13 +131,31 @@ export class LipSync {
     }
   }
 
-  public update(): LipSyncAnalyzeResult {
+  public update(mode: 'peak' | 'rms' = 'peak'): LipSyncAnalyzeResult {
     // forceStartが有効でAudioContextが準備できていない場合は再開を試みる
     if (this.forceStart && this.audio.state === 'suspended') {
       this.tryResumeAudio()
     }
 
     this.analyser.getFloatTimeDomainData(this.timeDomainData)
+
+    if (mode === 'rms') {
+      // Chibi TTS の強いピークが残り続けないよう直近20msの実効値を使う
+      const length = Math.min(
+        this.timeDomainData.length,
+        Math.round(this.audio.sampleRate * 0.02)
+      )
+      let power = 0
+      for (
+        let i = this.timeDomainData.length - length;
+        i < this.timeDomainData.length;
+        i++
+      ) {
+        power += this.timeDomainData[i] ** 2
+      }
+      const rms = Math.sqrt(power / length)
+      return { volume: Math.min(1, Math.max(0, (rms - 0.008) * 5)) }
+    }
 
     let volume = 0.0
     for (let i = 0; i < TIME_DOMAIN_DATA_LENGTH; i++) {

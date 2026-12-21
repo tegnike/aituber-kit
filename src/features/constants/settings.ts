@@ -115,6 +115,7 @@ export type AIVoice =
   | 'koeiromap'
   | 'google'
   | 'voicevox'
+  | 'chibi-tts'
   | 'stylebertvits2'
   | 'aivis_speech'
   | 'aivis_cloud_api'

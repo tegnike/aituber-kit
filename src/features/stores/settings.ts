@@ -9,6 +9,12 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { exclusivityMiddleware } from './exclusionMiddleware'
 
+import {
+  ChibiTtsModel,
+  ChibiTtsVoice,
+  normalizeChibiTtsModel,
+  normalizeChibiTtsVoice,
+} from '@/features/constants/chibiTts'
 import { KoeiroParam, DEFAULT_PARAM } from '@/features/constants/koeiroParam'
 import { clampLivLivScale } from '@/features/livliv/livlivView'
 import {
@@ -126,6 +132,8 @@ interface ModelProvider extends Live2DSettings {
   selectAIModel: string
   localLlmUrl: string
   selectVoice: AIVoice
+  chibiTtsModel: ChibiTtsModel
+  chibiTtsVoice: ChibiTtsVoice
   koeiroParam: KoeiroParam
   googleTtsType: string
   voicevoxSpeaker: string
@@ -410,6 +418,12 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   selectVoice: (process.env.NEXT_PUBLIC_SELECT_VOICE as AIVoice) || 'voicevox',
   koeiroParam: DEFAULT_PARAM,
   googleTtsType: process.env.NEXT_PUBLIC_GOOGLE_TTS_TYPE || '',
+  chibiTtsModel: normalizeChibiTtsModel(
+    process.env.NEXT_PUBLIC_CHIBI_TTS_MODEL
+  ),
+  chibiTtsVoice: normalizeChibiTtsVoice(
+    process.env.NEXT_PUBLIC_CHIBI_TTS_VOICE
+  ),
   voicevoxSpeaker: process.env.NEXT_PUBLIC_VOICEVOX_SPEAKER || '46',
   voicevoxSpeed:
     parseFloat(process.env.NEXT_PUBLIC_VOICEVOX_SPEED || '1.0') || 1.0,
@@ -1232,6 +1246,8 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   selectAIModel: state.selectAIModel,
   localLlmUrl: state.localLlmUrl,
   selectVoice: state.selectVoice,
+  chibiTtsModel: state.chibiTtsModel,
+  chibiTtsVoice: state.chibiTtsVoice,
   koeiroParam: state.koeiroParam,
   googleTtsType: state.googleTtsType,
   voicevoxSpeaker: state.voicevoxSpeaker,
