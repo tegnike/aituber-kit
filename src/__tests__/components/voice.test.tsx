@@ -73,6 +73,7 @@ const defaultVoiceState = {
   cartesiaApiKey: '',
   realtimeAPIMode: false,
   audioMode: false,
+  selectLanguage: 'ja' as const,
   selectVoice: 'voicevox' as const,
   koeiroParam: { speakerX: 0, speakerY: 0 },
   googleTtsType: '',
@@ -136,6 +137,15 @@ describe('Voice Settings', () => {
       expect(screen.getByText('SyntheticVoiceEngineChoice')).toBeTruthy()
       const select = screen.getByDisplayValue('UsingVoiceVox')
       expect(select).toBeTruthy()
+    })
+
+    it('disables Chibi TTS outside Japanese', () => {
+      mockSettingsStore.mockImplementation((selector) =>
+        selector({ ...defaultVoiceState, selectLanguage: 'en' } as any)
+      )
+      render(<Voice />)
+      const option = screen.getByText('UsingChibiTts') as HTMLOptionElement
+      expect(option.disabled).toBe(true)
     })
 
     it('should show all voice engine options', () => {

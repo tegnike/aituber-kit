@@ -298,6 +298,19 @@ describe('排他エンジン (computeExclusions)', () => {
       expect(corrections.selectVoice).toBe('google')
     })
 
+    it('英語でChibi TTSを直接選んでもGoogle TTSに補正する', () => {
+      const prev = createBaseState({
+        selectLanguage: 'en',
+        selectVoice: 'google',
+      })
+      const { corrections } = computeExclusions(
+        { selectVoice: 'chibi-tts' },
+        prev
+      )
+
+      expect(corrections.selectVoice).toBe('google')
+    })
+
     it('日本語ではChibi TTSの選択を維持する', () => {
       const prev = createBaseState({ selectLanguage: 'ja' })
       const { corrections } = computeExclusions(

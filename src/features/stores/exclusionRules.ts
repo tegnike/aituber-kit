@@ -27,6 +27,10 @@ export interface ExclusionRule {
     prev: SettingsState
   ) => boolean
   apply: (merged: SettingsState) => Partial<SettingsState>
+  canOverrideExplicit?: (
+    key: keyof SettingsState,
+    merged: SettingsState
+  ) => boolean
   crossStoreEffects?: (merged: SettingsState) => CrossStoreEffect[]
 }
 
@@ -286,6 +290,8 @@ export const exclusionRules: ExclusionRule[] = [
     trigger: (incoming, merged) =>
       (wasSet(incoming, 'selectLanguage') || wasSet(incoming, 'selectVoice')) &&
       isVoiceUnsupported(merged.selectVoice, merged.selectLanguage),
+    canOverrideExplicit: (key, merged) =>
+      key === 'selectVoice' && merged.selectVoice === 'chibi-tts',
     apply: () => ({
       selectVoice: 'google' as const,
     }),

@@ -976,7 +976,9 @@ const QuickStart = () => {
             className={`${inputClassName} ${choiceControlClassName}`}
           >
             <option value="voicevox">{t('UsingVoiceVox')}</option>
-            <option value="chibi-tts">{t('UsingChibiTts')}</option>
+            <option value="chibi-tts" disabled={selectLanguage !== 'ja'}>
+              {t('UsingChibiTts')}
+            </option>
             <option value="koeiromap">{t('UsingKoeiromap')}</option>
             <option value="google">{t('UsingGoogleTTS')}</option>
             <option value="stylebertvits2">{t('UsingStyleBertVITS2')}</option>
