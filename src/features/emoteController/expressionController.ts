@@ -18,6 +18,7 @@ export class ExpressionController {
   private _autoBlink?: AutoBlink
   private _expressionManager?: VRMExpressionManager
   private _currentEmotion: VRMExpressionPresetName
+  private _lipSyncScale = 0.5
   private _currentLipSync: {
     preset: VRMExpressionPresetName
     value: number
@@ -32,9 +33,17 @@ export class ExpressionController {
     }
   }
 
-  public playEmotion(preset: VRMExpressionPresetName) {
+  public playEmotion(preset: VRMExpressionPresetName, useRms = false) {
     if (this._currentEmotion != 'neutral') {
       this._expressionManager?.setValue(this._currentEmotion, 0)
+    }
+
+    // 口を開く表情と母音の重なりを抑え、音量の強弱が見えるようにする
+    const emotionWeight = useRms && preset === 'happy' ? 0.2 : 1
+    if (useRms && (preset === 'neutral' || preset === 'happy')) {
+      this._lipSyncScale = preset === 'neutral' ? 0.9 : 0.8
+    } else {
+      this._lipSyncScale = preset === 'neutral' ? 0.5 : 0.25
     }
 
     if (preset == 'neutral') {
@@ -46,7 +55,9 @@ export class ExpressionController {
     const t = this._autoBlink?.setEnable(false) || 0
     this._currentEmotion = preset
     setTimeout(() => {
-      this._expressionManager?.setValue(preset, 1)
+      if (this._currentEmotion === preset) {
+        this._expressionManager?.setValue(preset, emotionWeight)
+      }
     }, t * 1000)
   }
 
@@ -66,10 +77,7 @@ export class ExpressionController {
     }
 
     if (this._currentLipSync) {
-      const weight =
-        this._currentEmotion === 'neutral'
-          ? this._currentLipSync.value * 0.5
-          : this._currentLipSync.value * 0.25
+      const weight = this._currentLipSync.value * this._lipSyncScale
       this._expressionManager?.setValue(this._currentLipSync.preset, weight)
     }
   }

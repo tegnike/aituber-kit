@@ -9,6 +9,12 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { exclusivityMiddleware } from './exclusionMiddleware'
 
+import {
+  ChibiTtsModel,
+  ChibiTtsVoice,
+  normalizeChibiTtsModel,
+  normalizeChibiTtsVoice,
+} from '@/features/constants/chibiTts'
 import { KoeiroParam, DEFAULT_PARAM } from '@/features/constants/koeiroParam'
 import { clampLivLivScale } from '@/features/livliv/livlivView'
 import {
@@ -126,6 +132,8 @@ interface ModelProvider extends Live2DSettings {
   selectAIModel: string
   localLlmUrl: string
   selectVoice: AIVoice
+  chibiTtsModel: ChibiTtsModel
+  chibiTtsVoice: ChibiTtsVoice
   koeiroParam: KoeiroParam
   googleTtsType: string
   voicevoxSpeaker: string
@@ -410,6 +418,12 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   selectVoice: (process.env.NEXT_PUBLIC_SELECT_VOICE as AIVoice) || 'voicevox',
   koeiroParam: DEFAULT_PARAM,
   googleTtsType: process.env.NEXT_PUBLIC_GOOGLE_TTS_TYPE || '',
+  chibiTtsModel: normalizeChibiTtsModel(
+    process.env.NEXT_PUBLIC_CHIBI_TTS_MODEL
+  ),
+  chibiTtsVoice: normalizeChibiTtsVoice(
+    process.env.NEXT_PUBLIC_CHIBI_TTS_VOICE
+  ),
   voicevoxSpeaker: process.env.NEXT_PUBLIC_VOICEVOX_SPEAKER || '46',
   voicevoxSpeed:
     parseFloat(process.env.NEXT_PUBLIC_VOICEVOX_SPEED || '1.0') || 1.0,
@@ -1168,8 +1182,12 @@ export const runSettingsMigrations = (
   return migrated as Partial<SettingsState>
 }
 
-const normalizeLiveSettings = (input: SettingsState): SettingsState => {
-  const state = restrictDemoVoiceSettings(input)
+const normalizeInitialSettings = (input: SettingsState): SettingsState => {
+  let state = restrictDemoVoiceSettings(input)
+  // 初期値と保存設定の復元は通常の設定変更時と異なり、排他ルールを経由しない。
+  if (state.selectVoice === 'chibi-tts' && state.selectLanguage !== 'ja') {
+    state = { ...state, selectVoice: 'google' }
+  }
   // Older demo visitors persisted the previous OpenAI default without a key.
   // Restore the configured external agent, while preserving user-provided keys.
   if (
@@ -1195,13 +1213,13 @@ const mergePersistedSettings = (
   }
 
   if (process.env.NEXT_PUBLIC_ALWAYS_OVERRIDE_WITH_ENV_VARIABLES === 'true') {
-    return normalizeLiveSettings({
+    return normalizeInitialSettings({
       ...mergedState,
       ...getInitialValuesFromEnv(),
     })
   }
 
-  return normalizeLiveSettings(mergedState)
+  return normalizeInitialSettings(mergedState)
 }
 
 export const selectPersistedSettings = (state: SettingsState) => ({
@@ -1232,6 +1250,8 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   selectAIModel: state.selectAIModel,
   localLlmUrl: state.localLlmUrl,
   selectVoice: state.selectVoice,
+  chibiTtsModel: state.chibiTtsModel,
+  chibiTtsVoice: state.chibiTtsVoice,
   koeiroParam: state.koeiroParam,
   googleTtsType: state.googleTtsType,
   voicevoxSpeaker: state.voicevoxSpeaker,
@@ -1466,7 +1486,7 @@ export type PersistedSettings = ReturnType<typeof selectPersistedSettings>
 
 const settingsStore = create<SettingsState>()(
   exclusivityMiddleware(
-    persist(() => normalizeLiveSettings(getInitialValuesFromEnv()), {
+    persist(() => normalizeInitialSettings(getInitialValuesFromEnv()), {
       name: 'aitube-kit-settings',
       version: CURRENT_SETTINGS_VERSION,
       migrate: (persistedState, storedVersion) =>

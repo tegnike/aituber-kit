@@ -139,6 +139,15 @@ async function synthesizeVoice(
           ss.koeiromapKey,
           ss.koeiroParam
         )
+      case 'chibi-tts': {
+        const { synthesizeVoiceChibiTts } =
+          await import('./synthesizeVoiceChibiTts')
+        return await synthesizeVoiceChibiTts(
+          talk.message,
+          ss.chibiTtsModel,
+          ss.chibiTtsVoice
+        )
+      }
       case 'voicevox':
         return await synthesizeVoiceVoicevoxApi(
           talk,
@@ -350,7 +359,8 @@ const createSpeakCharacter = () => {
       }
     }
 
-    let isNeedDecode = true
+    // chibi-tts は各レンダラーが直接再生できる 24 kHz の PCM16 を返す
+    const isNeedDecode = ss.selectVoice !== 'chibi-tts'
     const synthesisOrder = nextSynthesisOrder++
 
     const processAndSynthesizePromise = (async () => {
@@ -394,7 +404,6 @@ const createSpeakCharacter = () => {
             audioBuffer: talk.buffer,
             isNeedDecode: false,
           }
-          isNeedDecode = false
         } else if (talk.message !== '') {
           markConversationLatency(sessionId, 'tts_request_started')
           if (
@@ -467,7 +476,11 @@ const createSpeakCharacter = () => {
         pendingResults.set(synthesisOrder, {
           sessionId,
           audio: result?.audio ?? null,
-          talk,
+          // 再生待ちにエンジンが変わっても合成時の口パク設定を使う。
+          talk:
+            ss.selectVoice === 'chibi-tts' && talk.message
+              ? { ...talk, lipSyncMode: 'rms' }
+              : talk,
           displayText,
           onPlaybackStart,
           onComplete: guardedOnComplete,
@@ -529,10 +542,9 @@ export const testAivisSpeech = async (customText?: string) => {
 }
 
 export const testVoice = async (voiceType: AIVoice, customText?: string) => {
-  const ss = settingsStore.getState()
-
   const defaultMessages: Record<AIVoice, string> = {
     voicevox: 'ボイスボックスを使用します',
+    'chibi-tts': 'ちびティーティーエスを使用します',
     aivis_speech: 'AivisSpeechを使用します',
     aivis_cloud_api: 'Aivis Cloud APIを使用します',
     koeiromap: 'コエイロマップを使用します',
@@ -551,18 +563,18 @@ export const testVoice = async (voiceType: AIVoice, customText?: string) => {
   const talk: Talk = {
     message,
     emotion: 'neutral',
+    lipSyncMode: voiceType === 'chibi-tts' ? 'rms' : 'peak',
   }
 
   try {
-    const currentVoice = ss.selectVoice
-    settingsStore.setState({ selectVoice: voiceType })
-
     const buffer = await synthesizeVoice(talk, voiceType)
 
-    settingsStore.setState({ selectVoice: currentVoice })
-
     if (buffer) {
-      await getCharacterRenderer()?.speak(buffer, talk)
+      await getCharacterRenderer()?.speak(
+        buffer,
+        talk,
+        voiceType !== 'chibi-tts'
+      )
     }
   } catch (error) {
     logger.error(`Error testing ${voiceType} voice:`, error)

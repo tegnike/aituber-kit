@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { CHARACTER_MODEL_TYPES } from '@/features/constants/modelType'
 import { AI_SERVICES } from '@/features/constants/settings'
+import { chibiTtsModels, chibiTtsVoices } from '@/features/constants/chibiTts'
 import settingsStore, {
   CURRENT_SETTINGS_VERSION,
   PersistedSettings,
@@ -153,6 +154,8 @@ const matchesTopLevelType = (
 }
 
 const constrainedSettingSchemas = new Map<keyof PersistedSettings, z.ZodType>([
+  ['chibiTtsModel', z.enum(chibiTtsModels)],
+  ['chibiTtsVoice', z.enum(chibiTtsVoices)],
   ['selectAIService', z.enum(AI_SERVICES)],
   ['modelType', z.enum(CHARACTER_MODEL_TYPES)],
   ['temperature', z.number().min(0).max(2)],

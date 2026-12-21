@@ -135,6 +135,48 @@ describe('settings file export and import', () => {
     }
   })
 
+  it('corrects non-Japanese Chibi TTS settings on import and restore', async () => {
+    const settings = { selectLanguage: 'ko', selectVoice: 'chibi-tts' } as const
+    const data = createSettingsFileData(false)
+    applySettingsImport(
+      parseSettingsFile(JSON.stringify({ ...data, settings }))
+    )
+    expect(settingsStore.getState().selectVoice).toBe('google')
+
+    settingsStore.setState({ selectLanguage: 'ja', selectVoice: 'chibi-tts' })
+    localStorage.setItem(
+      'aitube-kit-settings',
+      JSON.stringify({ version: CURRENT_SETTINGS_VERSION, state: settings })
+    )
+    await settingsStore.persist.rehydrate()
+    expect(settingsStore.getState()).toMatchObject({
+      selectLanguage: 'ko',
+      selectVoice: 'google',
+    })
+  })
+
+  it('round-trips chibi-tts presets and rejects unsupported models or voices', () => {
+    const settings = {
+      selectVoice: 'chibi-tts',
+      chibiTtsModel: 'int8',
+      chibiTtsVoice: 'yamato',
+    } as const
+    settingsStore.setState(settings)
+    const exported = createSettingsFileData(false)
+    expect(parseSettingsFile(JSON.stringify(exported)).settings).toMatchObject(
+      settings
+    )
+    for (const key of ['chibiTtsModel', 'chibiTtsVoice']) {
+      const invalid = {
+        ...exported,
+        settings: { ...exported.settings, [key]: 'unknown' },
+      }
+      expect(() => parseSettingsFile(JSON.stringify(invalid))).toThrow(
+        SettingsFileError
+      )
+    }
+  })
+
   it('parses a current settings file', () => {
     const exported = createSettingsFileData(false)
     const parsed = parseSettingsFile(JSON.stringify(exported))

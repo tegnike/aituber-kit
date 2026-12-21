@@ -57,6 +57,12 @@ jest.mock('../../../utils/textProcessing', () => ({
   ),
 }))
 
+const mockSynthesizeChibiTts = jest.fn()
+jest.mock('../../../features/messages/synthesizeVoiceChibiTts', () => ({
+  synthesizeVoiceChibiTts: (...args: unknown[]) =>
+    mockSynthesizeChibiTts(...args),
+}))
+
 const mockSynthesizeVoicevoxApi = jest.fn()
 jest.mock('../../../features/messages/synthesizeVoiceVoicevox', () => ({
   synthesizeVoiceVoicevoxApi: (...args: unknown[]) =>
@@ -70,11 +76,18 @@ jest.mock('../../../features/messages/synthesizeVoiceOpenAI', () => ({
     mockSynthesizeVoiceOpenAIStreamApi(...args),
 }))
 
+const mockSpeak = jest.fn()
 jest.mock('../../../features/messages/characterRenderer', () => ({
-  getCharacterRenderer: () => ({ speakPcm16Stream: jest.fn() }),
+  getCharacterRenderer: () => ({
+    speak: mockSpeak,
+    speakPcm16Stream: jest.fn(),
+  }),
 }))
 
-import { speakCharacter } from '../../../features/messages/speakCharacter'
+import {
+  speakCharacter,
+  testVoice,
+} from '../../../features/messages/speakCharacter'
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void
@@ -107,6 +120,48 @@ describe('speakCharacter concurrency', () => {
       voicevoxIntonation: 1,
       voicevoxServerUrl: 'http://localhost:50021',
     })
+  })
+
+  it('uses the selected chibi-tts model and voice for preview and queued PCM playback', async () => {
+    mockSettingsGetState.mockReturnValue({
+      selectVoice: 'chibi-tts',
+      chibiTtsModel: 'int8',
+      chibiTtsVoice: 'yamato',
+    })
+    const pcm = new ArrayBuffer(16)
+    mockSynthesizeChibiTts.mockResolvedValue(pcm)
+    await testVoice('chibi-tts', '試聴です。')
+    expect(mockSynthesizeChibiTts).toHaveBeenCalledWith(
+      '試聴です。',
+      'int8',
+      'yamato'
+    )
+    expect(mockSpeak).toHaveBeenCalledWith(
+      pcm,
+      expect.objectContaining({ message: '試聴です。', lipSyncMode: 'rms' }),
+      false
+    )
+
+    const queued = createDeferred<void>()
+    mockAddTask.mockImplementationOnce(() => queued.resolve())
+    speakCharacter('session-chibi', {
+      message: 'こんにちは。',
+      emotion: 'neutral',
+    })
+    await queued.promise
+    expect(mockSynthesizeChibiTts).toHaveBeenCalledWith(
+      'こんにちは。',
+      'int8',
+      'yamato'
+    )
+    expect(mockAddTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'buffer',
+        audioBuffer: pcm,
+        isNeedDecode: false,
+        talk: expect.objectContaining({ lipSyncMode: 'rms' }),
+      })
+    )
   })
 
   it('keeps playback order even when later synthesis finishes first', async () => {

@@ -1,5 +1,6 @@
 export { VoiceEngineSelector } from './VoiceEngineSelector'
 export { KoeiromapSettings } from './KoeiromapSettings'
+export { ChibiTtsSettings } from './ChibiTtsSettings'
 export { VoicevoxSettings } from './VoicevoxSettings'
 export { GoogleTTSSettings } from './GoogleTTSSettings'
 export { StyleBertVITS2Settings } from './StyleBertVITS2Settings'
