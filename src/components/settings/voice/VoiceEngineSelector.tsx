@@ -13,6 +13,7 @@ export const VoiceEngineSelector = ({
   selectVoice,
 }: VoiceEngineSelectorProps) => {
   const { t } = useTranslation()
+  const selectLanguage = settingsStore((s) => s.selectLanguage)
 
   return (
     <>
@@ -31,6 +32,9 @@ export const VoiceEngineSelector = ({
           className={settingsControlClass.medium}
         >
           <option value="voicevox">{t('UsingVoiceVox')}</option>
+          <option value="chibi-tts" disabled={selectLanguage !== 'ja'}>
+            {t('UsingChibiTts')}
+          </option>
           <option value="koeiromap">{t('UsingKoeiromap')}</option>
           <option value="google">{t('UsingGoogleTTS')}</option>
           <option value="stylebertvits2">{t('UsingStyleBertVITS2')}</option>

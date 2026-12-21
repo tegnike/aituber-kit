@@ -30,6 +30,7 @@ export class Model {
 
   private _lookAtTargetParent: THREE.Object3D
   private _lipSync?: LipSync
+  private _useRms = false
   private _yOffsetQuat = new THREE.Quaternion()
 
   constructor(lookAtTargetParent: THREE.Object3D) {
@@ -91,7 +92,8 @@ export class Model {
     isNeedDecode: boolean = true,
     observer?: PlaybackObserver
   ) {
-    this.emoteController?.playEmotion(talk.emotion)
+    this._useRms = talk.lipSyncMode === 'rms'
+    this.emoteController?.playEmotion(talk.emotion, this._useRms)
 
     if (talk.motion) {
       const poseConfig = settingsStore
@@ -127,6 +129,7 @@ export class Model {
     sampleRate: number,
     observer?: PlaybackObserver
   ) {
+    this._useRms = false
     this.emoteController?.playEmotion(talk.emotion)
 
     if (talk.motion) {
@@ -166,7 +169,7 @@ export class Model {
 
   public update(delta: number): void {
     if (this._lipSync) {
-      const { volume } = this._lipSync.update()
+      const { volume } = this._lipSync.update(this._useRms ? 'rms' : 'peak')
       this.emoteController?.lipSync('aa', this.externalLipSyncVolume ?? volume)
     }
 

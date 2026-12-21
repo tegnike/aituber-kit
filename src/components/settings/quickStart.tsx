@@ -25,6 +25,7 @@ import { useAIServiceHandlers } from '@/components/settings/modelProvider/hooks/
 import { useModelProviderState } from '@/components/settings/modelProvider/hooks/useModelProviderState'
 import { ToggleSwitch } from '@/components/toggleSwitch'
 import { languageOptions } from '@/components/settings/languageOptions'
+import { ChibiTtsSettings } from './voice/ChibiTtsSettings'
 import speakers from '@/components/speakers.json'
 import { settingsFieldWidth } from '@/components/settings/formStyles'
 
@@ -401,6 +402,8 @@ const QuickStart = () => {
             </LabeledField>
           </div>
         )
+      case 'chibi-tts':
+        return <ChibiTtsSettings />
       case 'voicevox':
         return (
           <div className={quickGridClassName}>
@@ -973,6 +976,9 @@ const QuickStart = () => {
             className={`${inputClassName} ${choiceControlClassName}`}
           >
             <option value="voicevox">{t('UsingVoiceVox')}</option>
+            <option value="chibi-tts" disabled={selectLanguage !== 'ja'}>
+              {t('UsingChibiTts')}
+            </option>
             <option value="koeiromap">{t('UsingKoeiromap')}</option>
             <option value="google">{t('UsingGoogleTTS')}</option>
             <option value="stylebertvits2">{t('UsingStyleBertVITS2')}</option>

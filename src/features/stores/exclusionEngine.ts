@@ -32,14 +32,17 @@ export function computeExclusions(
 
       const corrections = rule.apply(merged)
 
-      // incomingで明示的にセットされたキーはルールの補正対象外とする
-      // （ユーザーの意図を優先）
+      // 原則として明示入力を優先し、ルールが許可した組み合わせだけ補正する
       const filtered: Partial<SettingsState> = {}
       let hasNewCorrection = false
       for (const [key, value] of Object.entries(corrections)) {
         const k = key as keyof SettingsState
-        // incomingで明示的にセットされたキーはスキップ
-        if (k in incoming && incoming[k] !== undefined) continue
+        if (
+          k in incoming &&
+          incoming[k] !== undefined &&
+          !rule.canOverrideExplicit?.(k, merged)
+        )
+          continue
         if (merged[k] !== value) {
           ;(filtered as Record<string, unknown>)[key] = value
           hasNewCorrection = true

@@ -73,6 +73,7 @@ const defaultVoiceState = {
   cartesiaApiKey: '',
   realtimeAPIMode: false,
   audioMode: false,
+  selectLanguage: 'ja' as const,
   selectVoice: 'voicevox' as const,
   koeiroParam: { speakerX: 0, speakerY: 0 },
   googleTtsType: '',
@@ -138,10 +139,20 @@ describe('Voice Settings', () => {
       expect(select).toBeTruthy()
     })
 
+    it('disables Chibi TTS outside Japanese', () => {
+      mockSettingsStore.mockImplementation((selector) =>
+        selector({ ...defaultVoiceState, selectLanguage: 'en' } as any)
+      )
+      render(<Voice />)
+      const option = screen.getByText('UsingChibiTts') as HTMLOptionElement
+      expect(option.disabled).toBe(true)
+    })
+
     it('should show all voice engine options', () => {
       render(<Voice />)
 
       expect(screen.getByText('UsingVoiceVox')).toBeTruthy()
+      expect(screen.getByText('UsingChibiTts')).toBeTruthy()
       expect(screen.getByText('UsingKoeiromap')).toBeTruthy()
       expect(screen.getByText('UsingGoogleTTS')).toBeTruthy()
       expect(screen.getByText('UsingStyleBertVITS2')).toBeTruthy()
@@ -168,6 +179,37 @@ describe('Voice Settings', () => {
 
       render(<Voice />)
       expect(screen.getByText('CannotUseVoice')).toBeTruthy()
+    })
+  })
+
+  it('offers the two built-in chibi-tts models and voices independently', () => {
+    mockSettingsStore.mockImplementation((selector) =>
+      selector({
+        ...defaultVoiceState,
+        selectVoice: 'chibi-tts',
+        chibiTtsModel: 'int4',
+        chibiTtsVoice: 'mio',
+      } as any)
+    )
+    render(<Voice />)
+
+    const model = screen.getByLabelText('ChibiTtsModel') as HTMLSelectElement
+    const voice = screen.getByLabelText('ChibiTtsVoice') as HTMLSelectElement
+    expect(Array.from(model.options, (option) => option.value)).toEqual([
+      'int4',
+      'int8',
+    ])
+    expect(Array.from(voice.options, (option) => option.value)).toEqual([
+      'mio',
+      'yamato',
+    ])
+    fireEvent.change(model, { target: { value: 'int8' } })
+    fireEvent.change(voice, { target: { value: 'yamato' } })
+    expect(settingsStore.setState).toHaveBeenCalledWith({
+      chibiTtsModel: 'int8',
+    })
+    expect(settingsStore.setState).toHaveBeenCalledWith({
+      chibiTtsVoice: 'yamato',
     })
   })
 

@@ -6,6 +6,7 @@ import {
   VoiceEngineSelector,
   KoeiromapSettings,
   VoicevoxSettings,
+  ChibiTtsSettings,
   GoogleTTSSettings,
   StyleBertVITS2Settings,
   AivisSpeechSettings,
@@ -130,6 +131,8 @@ const Voice = () => {
                 koeiroParam={koeiroParam}
               />
             )
+          } else if (selectVoice === 'chibi-tts') {
+            return <ChibiTtsSettings />
           } else if (selectVoice === 'voicevox') {
             return (
               <VoicevoxSettings
