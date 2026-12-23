@@ -309,6 +309,17 @@ export function useVoiceRecognition({
         e.preventDefault()
         activeVoiceShortcutRef.current = null
 
+        const settings = settingsStore.getState()
+        if (
+          !settings.realtimeAPIMode &&
+          settings.speechRecognitionMode === 'chibi-asr'
+        ) {
+          // 許可待ちなら即座に取り消す。録音中の確定結果はフック側が送る。
+          shortcutStartPromiseRef.current = null
+          currentHookRef.current.stopListening()
+          return
+        }
+
         const started = await (shortcutStartPromiseRef.current ??
           Promise.resolve(currentHookRef.current.isListening))
         shortcutStartPromiseRef.current = null
@@ -323,12 +334,10 @@ export function useVoiceRecognition({
         // 先に音声認識を停止
         await currentHookRef.current.stopListening()
 
-        const settings = settingsStore.getState()
-        // これらのモードは録音終了後にフック内で確定結果を送信する。
+        // ライブ文字起こしは録音終了後にフック内で確定結果を送信する。
         const sendsTranscriptOnStop =
           !settings.realtimeAPIMode &&
-          (settings.speechRecognitionMode === 'live-transcription' ||
-            settings.speechRecognitionMode === 'chibi-asr')
+          settings.speechRecognitionMode === 'live-transcription'
 
         if (message && !sendsTranscriptOnStop) {
           // chatProcessing を true に設定

@@ -126,13 +126,19 @@ export function buildReasoningProviderOptions(
       }
     }
 
-    case 'groq':
+    case 'groq': {
       // GroqはcreateOpenAI互換のため、providerOptionsキーはopenai
       // qwen3系はeffort値として'default'を送信
       if (model.includes('qwen3')) {
         return { openai: { reasoningEffort: 'default' } }
       }
-      return { openai: { reasoningEffort } }
+      const supportedEfforts = getReasoningEfforts('groq', model, customModel)
+      return {
+        openai: {
+          reasoningEffort: normalizeEffort(supportedEfforts, reasoningEffort),
+        },
+      }
+    }
 
     case 'anthropic': {
       const supportedEfforts = getReasoningEfforts(

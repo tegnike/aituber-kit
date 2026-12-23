@@ -1,5 +1,6 @@
 import { isDemoMode, restrictDemoVoiceSettings } from '@/utils/demoMode'
 import { computeExclusions } from './exclusionEngine'
+import { getReasoningEffortCorrection } from './exclusionRules'
 import {
   DEFAULT_LIVE_BACKEND,
   liveVoices,
@@ -1203,6 +1204,8 @@ export const runSettingsMigrations = (
 const normalizeInitialSettings = (input: SettingsState): SettingsState => {
   let state = restrictDemoVoiceSettings(input)
   // 初期値と保存設定の復元は通常の設定変更時と異なり、排他ルールを経由しない。
+  const reasoningEffort = getReasoningEffortCorrection(state)
+  if (reasoningEffort) state = { ...state, reasoningEffort }
   if (state.selectVoice === 'chibi-tts' && state.selectLanguage !== 'ja') {
     state = { ...state, selectVoice: 'google' }
   }

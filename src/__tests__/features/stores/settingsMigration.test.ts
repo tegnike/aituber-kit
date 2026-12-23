@@ -18,6 +18,8 @@ describe('settingsStore versioned migration', () => {
 
   it.each([
     ['openai', '', 'false', 'gpt-6-luna', 'none'],
+    ['openai', 'gpt-4-turbo-preview', 'false', 'gpt-6-luna', 'none'],
+    ['openai', 'gpt-4-vision-preview', 'false', 'gpt-6-luna', 'none'],
     ['openai', 'gpt-4o-2024-11-20', 'false', 'gpt-6-luna', 'none'],
     ['openai', 'gpt-4o', 'true', 'gpt-4o', 'medium'],
     ['azure', 'gpt-4o-2024-11-20', 'false', 'gpt-4o-2024-11-20', 'medium'],
@@ -41,6 +43,40 @@ describe('settingsStore versioned migration', () => {
       } finally {
         process.env = original
       }
+    }
+  )
+
+  it('normalizes the sample none effort when the environment selects Groq GPT-OSS', () => {
+    const original = process.env
+    try {
+      process.env = {
+        ...original,
+        NEXT_PUBLIC_SELECT_AI_SERVICE: 'groq',
+        NEXT_PUBLIC_SELECT_AI_MODEL: 'openai/gpt-oss-20b',
+        NEXT_PUBLIC_CUSTOM_MODEL: 'false',
+        NEXT_PUBLIC_REASONING_EFFORT: 'none',
+      }
+      expect(loadStore().getState().reasoningEffort).toBe('medium')
+    } finally {
+      process.env = original
+    }
+  })
+
+  it.each([
+    ['none', 'medium'],
+    ['high', 'high'],
+  ])(
+    'restores a supported effort for Groq GPT-OSS given %s',
+    (reasoningEffort, expected) => {
+      setPersisted(
+        {
+          selectAIService: 'groq',
+          selectAIModel: 'openai/gpt-oss-120b',
+          reasoningEffort,
+        },
+        11
+      )
+      expect(loadStore().getState().reasoningEffort).toBe(expected)
     }
   )
 
@@ -276,6 +312,8 @@ describe('settingsStore versioned migration', () => {
 
   it.each([
     'gpt-4o-mini',
+    'gpt-4-turbo-preview',
+    'gpt-4-vision-preview',
     'gpt-4.1-nano-2025-04-14',
     'gpt-4o-2024-08-06',
     'gpt-4.1-mini',

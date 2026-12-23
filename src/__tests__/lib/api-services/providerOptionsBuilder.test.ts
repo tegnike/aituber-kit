@@ -275,6 +275,15 @@ describe('buildReasoningProviderOptions', () => {
       })
     })
 
+    it.each(['openai/gpt-oss-20b', 'openai/gpt-oss-120b'])(
+      'normalizes unsupported none before sending a request to %s',
+      (model) => {
+        expect(
+          buildReasoningProviderOptions('groq', model, true, 'none', 8192)
+        ).toEqual({ openai: { reasoningEffort: 'medium' } })
+      }
+    )
+
     it('returns default effort for qwen3 models', () => {
       const result = buildReasoningProviderOptions(
         'groq',

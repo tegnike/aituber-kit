@@ -26,6 +26,8 @@ export const migrateOpenAIModelName = (modelName: string): string => {
 
 // 廃止対象は通常の会話モデルのみ。音声認識、TTS、RealtimeのIDは含めない。
 export const isRetiredOpenAIChatModel = (model: string): boolean =>
+  model === 'gpt-4-turbo-preview' ||
+  model === 'gpt-4-vision-preview' ||
   /^(?:gpt-4o(?:-mini)?|gpt-4\.1(?:-mini|-nano)?|gpt-4\.5-preview|gpt-4(?:-turbo)?)(?:-\d{4}-\d{2}-\d{2}|-\d{4}(?:-preview)?)?$/.test(
     model
   )

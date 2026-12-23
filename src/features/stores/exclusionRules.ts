@@ -58,6 +58,19 @@ const isVoiceUnsupported = (voice: AIVoice, language: Language) =>
   (language !== 'ja' && JA_ONLY_VOICES.includes(voice)) ||
   (voice === 'gsvitts' && !GSVI_LANGUAGES.includes(language))
 
+// 初期設定の復元とモデル変更時で同じ補正を使う。
+export function getReasoningEffortCorrection(
+  state: SettingsState
+): ReasoningEffort | undefined {
+  const efforts = getReasoningEfforts(
+    state.selectAIService,
+    state.selectAIModel,
+    state.customModel
+  )
+  if (!efforts.length || efforts.includes(state.reasoningEffort)) return
+  return efforts.includes('medium') ? 'medium' : efforts[0]
+}
+
 export const exclusionRules: ExclusionRule[] = [
   {
     id: 'live-incompatible-mode',
@@ -332,25 +345,14 @@ export const exclusionRules: ExclusionRule[] = [
         merged.selectAIModel,
         merged.customModel
       )
-      const efforts = getReasoningEfforts(
-        merged.selectAIService,
-        merged.selectAIModel,
-        merged.customModel
-      )
+      const effort = getReasoningEffortCorrection(merged)
       const corrections: Partial<SettingsState> = {}
 
       if (!isReasoning && merged.reasoningMode) {
         corrections.reasoningMode = false
       }
 
-      if (
-        efforts.length > 0 &&
-        !efforts.includes(merged.reasoningEffort as ReasoningEffort)
-      ) {
-        corrections.reasoningEffort = efforts.includes('medium')
-          ? 'medium'
-          : efforts[0]
-      }
+      if (effort) corrections.reasoningEffort = effort
 
       return corrections
     },

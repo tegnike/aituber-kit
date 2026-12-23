@@ -101,6 +101,37 @@ describe('chibi-asr', () => {
     expect(result.current.isListening).toBe(true)
   })
 
+  it('許可待ちを再クリックで取り消し、遅れて届いたマイクは次の録音に影響させない', async () => {
+    let permit!: (stream: MediaStream) => void
+    const lateRelease = jest.fn()
+    jest.spyOn(navigator.mediaDevices, 'getUserMedia').mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          permit = resolve
+        })
+    )
+    const { result } = renderHook(() => useChibiRecognition(true, send))
+    const pending = result.current.toggleListening()
+    act(() => {
+      result.current.toggleListening()
+    })
+    await act(async () => {
+      await result.current.toggleListening()
+    })
+    expect(result.current.isListening).toBe(true)
+    await act(async () => {
+      permit({
+        getTracks: () => [{ stop: lateRelease }],
+      } as unknown as MediaStream)
+      await pending
+    })
+    expect(lateRelease).toHaveBeenCalledTimes(1)
+    expect(release).not.toHaveBeenCalled()
+    expect(result.current.isListening).toBe(true)
+    expect(mockRecognize).not.toHaveBeenCalled()
+    expect(send).not.toHaveBeenCalled()
+  })
+
   it('マイク許可待ちの間に無効になったら録音せずにマイクを解放する', async () => {
     let permit!: (stream: MediaStream) => void
     navigator.mediaDevices.getUserMedia = () =>

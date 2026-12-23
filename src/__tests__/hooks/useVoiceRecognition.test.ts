@@ -1063,6 +1063,49 @@ describe('useVoiceRecognition', () => {
       expect(result.current.startListening).toBeDefined()
     })
 
+    it('chibi-asrのマイク許可前にAltキーを離したら録音を開始しない', async () => {
+      const state = {
+        ...settingsStore.getState(),
+        speechRecognitionMode: 'chibi-asr',
+      }
+      ;(settingsStore as unknown as jest.Mock).mockImplementation((selector) =>
+        selector ? selector(state) : state
+      )
+      ;(settingsStore.getState as jest.Mock).mockReturnValue(state)
+      const devices = navigator.mediaDevices
+      const recorder = globalThis.MediaRecorder
+      const stop = jest.fn()
+      const onChatProcessStart = jest.fn()
+      let permit!: (stream: MediaStream) => void
+      const pending = new Promise<MediaStream>((resolve) => {
+        permit = resolve
+      })
+      const getUserMedia = jest.fn(() => pending)
+      try {
+        Object.defineProperty(navigator, 'mediaDevices', {
+          configurable: true,
+          value: { getUserMedia },
+        })
+        globalThis.MediaRecorder = jest.fn() as unknown as typeof MediaRecorder
+        renderHook(() => useVoiceRecognition({ onChatProcessStart }))
+        await act(async () => {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt' }))
+          window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt' }))
+          permit({ getTracks: () => [{ stop }] } as unknown as MediaStream)
+        })
+        expect(getUserMedia).toHaveBeenCalledTimes(1)
+        expect(globalThis.MediaRecorder).not.toHaveBeenCalled()
+        expect(stop).toHaveBeenCalledTimes(1)
+        expect(onChatProcessStart).not.toHaveBeenCalled()
+      } finally {
+        globalThis.MediaRecorder = recorder
+        Object.defineProperty(navigator, 'mediaDevices', {
+          configurable: true,
+          value: devices,
+        })
+      }
+    })
+
     it('live-transcriptionモードではAltキーを離しても重複送信しないこと', async () => {
       const mockSettingsStore = settingsStore as unknown as jest.Mock
       const state = {

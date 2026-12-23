@@ -39,7 +39,13 @@ export function useChibiRecognition(
 
   const stopListening = useCallback(() => {
     const active = recorder.current
-    if (active?.state === 'recording') active.stop()
+    if (!active) {
+      // getUserMediaの許可待ち。後から届くストリームは開始側で解放する。
+      session.current?.abort()
+      session.current = null
+    } else if (active.state === 'recording') {
+      active.stop()
+    }
   }, [])
 
   const startListening = useCallback(async () => {
@@ -78,7 +84,7 @@ export function useChibiRecognition(
         if (signal.aborted) return
         signal.removeEventListener('abort', release)
         release()
-        recorder.current = null
+        // 認識中の再停止を許可待ちと区別するため、完了までレコーダーを保持する。
         setListening(false)
         setProcessing(true)
         const toast = toastStore.getState()
@@ -116,6 +122,7 @@ export function useChibiRecognition(
         } finally {
           dismiss()
           if (!signal.aborted) {
+            recorder.current = null
             session.current = null
             setProcessing(false)
           }
