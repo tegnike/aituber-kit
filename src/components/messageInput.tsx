@@ -26,6 +26,7 @@ type Props = {
   focusOnMount?: boolean
   userMessage: string
   isMicRecording: boolean
+  isTranscribing?: boolean
   onChangeUserMessage: (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => void
@@ -42,6 +43,7 @@ export const MessageInput = ({
   focusOnMount = true,
   userMessage,
   isMicRecording,
+  isTranscribing = false,
   onChangeUserMessage,
   onClickMicButton,
   onClickSendButton,
@@ -649,7 +651,10 @@ export const MessageInput = ({
                   continuousMicListeningMode ? '24/Microphone' : '24/PauseAlt'
                 }
                 disabled={
-                  continuousMicListeningMode || chatProcessing || isSpeaking
+                  continuousMicListeningMode ||
+                  chatProcessing ||
+                  isSpeaking ||
+                  isTranscribing
                 }
                 onClick={handleMicClick}
                 className={`!h-10 !min-h-10 !w-10 !min-w-10 !rounded-full !p-2 sm:!h-[46px] sm:!min-h-[46px] sm:!w-[46px] sm:!min-w-[46px] ring-0 transition-colors duration-200 focus:outline-none focus-visible:outline-none focus-visible:ring-0 ${
@@ -663,7 +668,12 @@ export const MessageInput = ({
                 iconName="24/Send"
                 className="!h-10 !min-h-10 !w-10 !min-w-10 !rounded-full !p-2 sm:!h-[46px] sm:!min-h-[46px] sm:!w-[46px] sm:!min-w-[46px] shadow-[0_4px_14px_rgba(0,0,0,0.18)] ring-0 transition duration-200 hover:brightness-110 focus:outline-none focus-visible:outline-none focus-visible:ring-0 disabled:shadow-none"
                 isProcessing={chatProcessing}
-                disabled={chatProcessing || !userMessage || realtimeAPIMode}
+                disabled={
+                  chatProcessing ||
+                  !userMessage ||
+                  realtimeAPIMode ||
+                  isTranscribing
+                }
                 onClick={handleSendClick}
                 data-testid="chat-send-button"
               />

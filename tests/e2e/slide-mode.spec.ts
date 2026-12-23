@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
       youtubeMode: false,
       gameCommentaryEnabled: false,
       selectAIService: 'openai',
-      selectAIModel: 'gpt-4o',
+      selectAIModel: 'gpt-6-luna',
       enableMultiModal: true,
     },
     slide: {

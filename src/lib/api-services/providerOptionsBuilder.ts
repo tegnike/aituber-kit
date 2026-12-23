@@ -32,6 +32,13 @@ function usesGoogleThinkingLevel(model: string): boolean {
   return match != null && Number(match[1]) >= 3
 }
 
+// Lunaは設定を省略するとmediumになる。会話以外の呼び出しにも同じ既定値を使う。
+export function getDefaultReasoningOptions(service: string, model: string) {
+  if (service === 'openai' && model === 'gpt-6-luna') {
+    return { openai: { reasoningEffort: 'none' } }
+  }
+}
+
 /**
  * 推論モードのproviderOptionsを組み立てるビルダー
  *
@@ -46,6 +53,10 @@ export function buildReasoningProviderOptions(
   reasoningTokenBudget: number,
   customModel: boolean = false
 ): Record<string, Record<string, unknown>> | undefined {
+  const defaults = getDefaultReasoningOptions(service, model)
+  if (defaults && (!reasoningMode || reasoningEffort === 'none')) {
+    return defaults
+  }
   if (!reasoningMode) {
     // DeepSeekは思考が既定で有効なので、オフのときは明示的に止める
     if (service === 'deepseek') {
@@ -118,13 +129,19 @@ export function buildReasoningProviderOptions(
       }
     }
 
-    case 'groq':
+    case 'groq': {
       // GroqはcreateOpenAI互換のため、providerOptionsキーはopenai
       // qwen3系はeffort値として'default'を送信
       if (model.includes('qwen3')) {
         return { openai: { reasoningEffort: 'default' } }
       }
-      return { openai: { reasoningEffort } }
+      const supportedEfforts = getReasoningEfforts('groq', model, customModel)
+      return {
+        openai: {
+          reasoningEffort: normalizeEffort(supportedEfforts, reasoningEffort),
+        },
+      }
+    }
 
     case 'anthropic': {
       const supportedEfforts = getReasoningEfforts(

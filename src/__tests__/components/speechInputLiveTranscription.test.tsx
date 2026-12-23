@@ -61,13 +61,25 @@ describe('SpeechInput live transcription mode', () => {
     )
   })
 
-  it('音声入力設定に3種類の音声認識方式を表示する', () => {
+  it('音声入力設定に4種類の音声認識方式を表示する', () => {
     const { container } = render(<SpeechInput />)
 
     expect(screen.getByText('BrowserSpeechRecognition')).toBeTruthy()
+    expect(screen.getByText('ChibiAsrSpeechRecognition')).toBeTruthy()
     expect(screen.getByText('WhisperSpeechRecognition')).toBeTruthy()
     expect(screen.getByText('LiveTranscriptionSpeechRecognition')).toBeTruthy()
     expect(container.querySelector('optgroup')).toBeNull()
+  })
+
+  it('chibi-asrは録音の説明だけを表示しOpenAIキーや無音設定を求めない', () => {
+    mockSettingsStore.mockImplementation((selector) =>
+      selector({ ...defaultState, speechRecognitionMode: 'chibi-asr' } as never)
+    )
+    render(<SpeechInput />)
+    expect(screen.getByText('ChibiAsrInfo')).toBeTruthy()
+    expect(screen.queryByText('OpenAIAPIKeyLabel')).toBeNull()
+    expect(screen.queryByText('NoSpeechTimeout')).toBeNull()
+    expect(screen.queryByTestId('continuous-mic-listening-toggle')).toBeNull()
   })
 
   it('音声入力設定からライブ文字起こしを選択できる', () => {
