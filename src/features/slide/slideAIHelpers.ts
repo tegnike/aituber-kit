@@ -13,7 +13,9 @@ export const judgeSlide = async (
   const enableMultiModal = ss.enableMultiModal
 
   // 現在選択されているモデルがマルチモーダル使用可能かチェック
-  if (!isMultiModalAvailable(aiService, aiModel, enableMultiModal)) {
+  if (
+    !isMultiModalAvailable(aiService, aiModel, enableMultiModal, ss.customModel)
+  ) {
     throw new Error('Selected model does not support multimodal features')
   }
 
