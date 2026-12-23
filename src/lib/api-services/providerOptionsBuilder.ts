@@ -46,6 +46,14 @@ export function buildReasoningProviderOptions(
   reasoningTokenBudget: number,
   customModel: boolean = false
 ): Record<string, Record<string, unknown>> | undefined {
+  // Lunaは設定を省略するとmediumになるため、オフでもnoneを指定する。
+  if (
+    service === 'openai' &&
+    model === 'gpt-6-luna' &&
+    (!reasoningMode || reasoningEffort === 'none')
+  ) {
+    return { openai: { reasoningEffort: 'none' } }
+  }
   if (!reasoningMode) {
     // DeepSeekは思考が既定で有効なので、オフのときは明示的に止める
     if (service === 'deepseek') {

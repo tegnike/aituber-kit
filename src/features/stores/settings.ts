@@ -67,6 +67,7 @@ import {
 import {
   migrateOpenAIModelName,
   migrateRetiredModelName,
+  isRetiredOpenAIChatModel,
 } from '@/utils/modelMigration'
 import {
   DEFAULT_SETTINGS_TOGGLE_SHORTCUT,
@@ -373,6 +374,24 @@ const getInitialWhisperTranscriptionModel = (): WhisperTranscriptionModel => {
     : defaultOpenAITranscriptionModel
 }
 
+const getInitialModelSettings = () => {
+  const selectAIService =
+    (process.env.NEXT_PUBLIC_SELECT_AI_SERVICE as AIService) || 'openai'
+  const configured =
+    process.env.NEXT_PUBLIC_SELECT_AI_MODEL || defaultModels[selectAIService]
+  const customModel = process.env.NEXT_PUBLIC_CUSTOM_MODEL === 'true'
+  const isOpenAI = selectAIService === 'openai' && !customModel
+  const selectAIModel = isOpenAI
+    ? isRetiredOpenAIChatModel(configured)
+      ? defaultModels.openai
+      : migrateOpenAIModelName(configured)
+    : configured
+  const reasoningEffort =
+    (process.env.NEXT_PUBLIC_REASONING_EFFORT as ReasoningEffort) ||
+    (isOpenAI && selectAIModel === 'gpt-6-luna' ? 'none' : 'medium')
+  return { selectAIService, selectAIModel, customModel, reasoningEffort }
+}
+
 const getInitialValuesFromEnv = (): SettingsState => ({
   // API Keys
   openaiKey:
@@ -406,14 +425,7 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   azureEndpoint: process.env.NEXT_PUBLIC_AZURE_ENDPOINT || '',
 
   // Model Provider
-  selectAIService:
-    (process.env.NEXT_PUBLIC_SELECT_AI_SERVICE as AIService) || 'openai',
-  selectAIModel: migrateOpenAIModelName(
-    process.env.NEXT_PUBLIC_SELECT_AI_MODEL ||
-      defaultModels[
-        (process.env.NEXT_PUBLIC_SELECT_AI_SERVICE as AIService) || 'openai'
-      ]
-  ),
+  ...getInitialModelSettings(),
   localLlmUrl: process.env.NEXT_PUBLIC_LOCAL_LLM_URL || '',
   selectVoice: (process.env.NEXT_PUBLIC_SELECT_VOICE as AIVoice) || 'voicevox',
   koeiroParam: DEFAULT_PARAM,
@@ -686,8 +698,6 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   temperature: parseFloat(process.env.NEXT_PUBLIC_TEMPERATURE || '1.0') || 1.0,
   maxTokens: parseInt(process.env.NEXT_PUBLIC_MAX_TOKENS || '4096') || 4096,
   reasoningMode: process.env.NEXT_PUBLIC_REASONING_MODE === 'true',
-  reasoningEffort:
-    (process.env.NEXT_PUBLIC_REASONING_EFFORT as ReasoningEffort) || 'medium',
   reasoningTokenBudget:
     parseInt(process.env.NEXT_PUBLIC_REASONING_TOKEN_BUDGET || '8192') || 8192,
   showThinkingText: process.env.NEXT_PUBLIC_SHOW_THINKING_TEXT === 'true',
@@ -745,9 +755,6 @@ const getInitialValuesFromEnv = (): SettingsState => ({
       | 'ocean'
       | 'forest'
       | 'sunset') || 'default',
-
-  // Custom model toggle
-  customModel: process.env.NEXT_PUBLIC_CUSTOM_MODEL === 'true',
 
   // Settings
   modelType: isCharacterModelType(process.env.NEXT_PUBLIC_MODEL_TYPE)
@@ -1157,6 +1164,17 @@ const settingsMigrationSteps: Record<number, SettingsMigrationStep> = {
       )
     }
     return migrated
+  },
+  11: (state) => {
+    if (
+      (state.selectAIService ?? 'openai') !== 'openai' ||
+      state.customModel ||
+      typeof state.selectAIModel !== 'string' ||
+      !isRetiredOpenAIChatModel(state.selectAIModel)
+    ) {
+      return state
+    }
+    return { ...state, selectAIModel: 'gpt-6-luna', reasoningEffort: 'none' }
   },
 }
 

@@ -269,11 +269,13 @@ export const exclusionRules: ExclusionRule[] = [
     }),
   },
 
-  // Rule 10: speechRecognitionMode = whisper
+  // Rule 10: 録音後に文字起こしするモード
   {
     id: 'speechRecognition-whisper',
-    description: 'whisperモード時にタイムアウト系リセット',
-    trigger: (_incoming, merged) => merged.speechRecognitionMode === 'whisper',
+    description: '録音後の文字起こしモード時にタイムアウト系リセット',
+    trigger: (_incoming, merged) =>
+      merged.speechRecognitionMode === 'whisper' ||
+      merged.speechRecognitionMode === 'chibi-asr',
     apply: () => ({
       initialSpeechTimeout: 0,
       noSpeechTimeout: 0,

@@ -99,6 +99,20 @@ describe('buildReasoningProviderOptions', () => {
   })
 
   describe('OpenAI', () => {
+    it.each([false, true])(
+      'sends explicit none for Luna (reasoning mode %s)',
+      (enabled) => {
+        expect(
+          buildReasoningProviderOptions(
+            'openai',
+            'gpt-6-luna',
+            enabled,
+            enabled ? 'none' : 'medium',
+            8192
+          )
+        ).toEqual({ openai: { reasoningEffort: 'none' } })
+      }
+    )
     it('returns openai providerOptions with reasoningEffort and reasoningSummary', () => {
       const result = buildReasoningProviderOptions(
         'openai',

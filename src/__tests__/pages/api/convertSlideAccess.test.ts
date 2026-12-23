@@ -78,7 +78,7 @@ describe('API Route slide conversion access', () => {
               folderName: ['slides'],
               aiService: [aiService],
               apiKey: [apiKey],
-              model: ['gpt-4o'],
+              model: ['gpt-6-luna'],
               selectLanguage: ['en'],
               enableMultiModal: ['true'],
             },

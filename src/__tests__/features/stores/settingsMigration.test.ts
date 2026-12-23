@@ -16,6 +16,34 @@ describe('settingsStore versioned migration', () => {
     localStorage.clear()
   })
 
+  it.each([
+    ['openai', '', 'false', 'gpt-6-luna', 'none'],
+    ['openai', 'gpt-4o-2024-11-20', 'false', 'gpt-6-luna', 'none'],
+    ['openai', 'gpt-4o', 'true', 'gpt-4o', 'medium'],
+    ['azure', 'gpt-4o-2024-11-20', 'false', 'gpt-4o-2024-11-20', 'medium'],
+    ['openai', 'gpt-5.4-mini', 'false', 'gpt-5.4-mini', 'medium'],
+  ])(
+    'initializes %s / %s (custom %s) from the environment',
+    (service, model, custom, expectedModel, effort) => {
+      const original = process.env
+      try {
+        process.env = {
+          ...original,
+          NEXT_PUBLIC_SELECT_AI_SERVICE: service,
+          NEXT_PUBLIC_SELECT_AI_MODEL: model,
+          NEXT_PUBLIC_CUSTOM_MODEL: custom,
+          NEXT_PUBLIC_REASONING_EFFORT: '',
+        }
+        expect(loadStore().getState()).toMatchObject({
+          selectAIModel: expectedModel,
+          reasoningEffort: effort,
+        })
+      } finally {
+        process.env = original
+      }
+    }
+  )
+
   it('migrates version 0 (pre-migration-system) data through every step', () => {
     setPersisted(
       {
@@ -31,7 +59,7 @@ describe('settingsStore versioned migration', () => {
     const settingsStore = loadStore()
     const state = settingsStore.getState()
 
-    expect(state.selectAIModel).toBe('gpt-4o')
+    expect(state.selectAIModel).toBe('gpt-6-luna')
     expect(state.presenceGreetingPhrases).toHaveLength(1)
     expect(state.presenceGreetingPhrases[0].text).toBe('おかえりなさい')
     expect(state.presenceDeparturePhrases).toHaveLength(1)
@@ -246,13 +274,54 @@ describe('settingsStore versioned migration', () => {
     expect(loadStore().getState().selectAIModel).toBe('deepseek-chat')
   })
 
+  it.each([
+    'gpt-4o-mini',
+    'gpt-4.1-nano-2025-04-14',
+    'gpt-4o-2024-08-06',
+    'gpt-4.1-mini',
+  ])('migrates %s to Luna without reasoning', (selectAIModel) => {
+    setPersisted(
+      { selectAIService: 'openai', selectAIModel, reasoningEffort: 'medium' },
+      10
+    )
+    expect(loadStore().getState()).toMatchObject({
+      selectAIModel: 'gpt-6-luna',
+      reasoningEffort: 'none',
+    })
+  })
+
+  it.each([
+    { selectAIService: 'azure' },
+    { selectAIService: 'openai', customModel: true },
+  ])('preserves custom deployments %j', (settings) => {
+    setPersisted({ ...settings, selectAIModel: 'gpt-4o' }, 10)
+    expect(loadStore().getState().selectAIModel).toBe('gpt-4o')
+  })
+
+  it.each([
+    'gpt-6-luna',
+    'gpt-5.4-mini',
+    'gpt-4o-transcribe',
+    'gpt-4o-mini-tts',
+    'gpt-audio-mini',
+  ])('preserves other model and effort settings for %s', (selectAIModel) => {
+    setPersisted(
+      { selectAIService: 'openai', selectAIModel, reasoningEffort: 'high' },
+      10
+    )
+    expect(loadStore().getState()).toMatchObject({
+      selectAIModel,
+      reasoningEffort: 'high',
+    })
+  })
+
   it('does not run migration steps for already-current data', () => {
     setPersisted(
       {
         selectAIModel: 'gpt-4o',
         gameCommentaryEnabled: false,
       },
-      8
+      11
     )
 
     const settingsStore = loadStore()

@@ -44,7 +44,9 @@ async function handler(
     temperature = 1.0,
     maxTokens = 4096,
     reasoningMode = false,
-    reasoningEffort = 'medium',
+    reasoningEffort = aiService === 'openai' && model === 'gpt-6-luna'
+      ? 'none'
+      : 'medium',
     reasoningTokenBudget = 8192,
     customModel = false,
   } = req.body

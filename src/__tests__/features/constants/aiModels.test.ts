@@ -92,8 +92,8 @@ describe('aiModels', () => {
   })
 
   describe('getDefaultModel', () => {
-    it('should return gpt-5.4-mini for openai', () => {
-      expect(getDefaultModel('openai')).toBe('gpt-5.4-mini')
+    it('should return gpt-6-luna for openai', () => {
+      expect(getDefaultModel('openai')).toBe('gpt-6-luna')
     })
 
     it('should return claude-sonnet-4-6 for anthropic', () => {
@@ -171,7 +171,7 @@ describe('aiModels', () => {
     })
 
     it('should also work for regular AIService', () => {
-      expect(getSpecificDefaultModel('openai')).toBe('gpt-5.4-mini')
+      expect(getSpecificDefaultModel('openai')).toBe('gpt-6-luna')
     })
   })
 
@@ -180,8 +180,10 @@ describe('aiModels', () => {
       const models = getMultiModalModels('openai')
       expect(models.length).toBeGreaterThan(0)
       expect(models).toContain('gpt-5.4')
-      expect(models).toContain('gpt-4o')
-      expect(models).toContain('gpt-4.1')
+      expect(models).toContain('gpt-6-luna')
+      expect(
+        getModels('openai').filter((model) => model.startsWith('gpt-4'))
+      ).toEqual([])
       expect(models).toEqual(expect.arrayContaining(openAI56Models))
     })
 
@@ -232,7 +234,7 @@ describe('aiModels', () => {
 
   describe('isMultiModalModel', () => {
     it('should return true for known multimodal models', () => {
-      expect(isMultiModalModel('openai', 'gpt-4o')).toBe(true)
+      expect(isMultiModalModel('openai', 'gpt-6-luna')).toBe(true)
       expect(isMultiModalModel('anthropic', 'claude-opus-4-5')).toBe(true)
       expect(isMultiModalModel('google', 'gemini-2.5-flash')).toBe(true)
       expect(isMultiModalModel('mistralai', 'pixtral-large-latest')).toBe(true)
@@ -288,7 +290,9 @@ describe('aiModels', () => {
     })
 
     it('should delegate to isMultiModalModel for standard services', () => {
-      expect(isMultiModalModelWithToggle('openai', 'gpt-4o', false)).toBe(true)
+      expect(isMultiModalModelWithToggle('openai', 'gpt-6-luna', false)).toBe(
+        true
+      )
       expect(isMultiModalModelWithToggle('groq', 'gemma2-9b-it', true)).toBe(
         false
       )
@@ -301,7 +305,7 @@ describe('aiModels', () => {
     })
 
     it('should delegate to isMultiModalModelWithToggle', () => {
-      expect(isMultiModalAvailable('openai', 'gpt-4o', true)).toBe(true)
+      expect(isMultiModalAvailable('openai', 'gpt-6-luna', true)).toBe(true)
       expect(isMultiModalAvailable('groq', 'gemma2-9b-it', true)).toBe(false)
     })
 

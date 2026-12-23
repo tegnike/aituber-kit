@@ -5,6 +5,7 @@ import settingsStore from '@/features/stores/settings'
 import homeStore from '@/features/stores/home'
 import { SpeakQueue } from '@/features/messages/speakQueue'
 import { useBrowserSpeechRecognition } from './useBrowserSpeechRecognition'
+import { useChibiRecognition } from './useChibiRecognition'
 import { useWhisperRecognition } from './useWhisperRecognition'
 import { useRealtimeVoiceAPI } from './useRealtimeVoiceAPI'
 import { useLiveTranscription } from './useLiveTranscription'
@@ -40,6 +41,11 @@ export function useVoiceRecognition({
   // ブラウザ音声認識フック
   const browserSpeech = useBrowserSpeechRecognition(onChatProcessStart)
 
+  const chibiSpeech = useChibiRecognition(
+    !realtimeAPIMode && speechRecognitionMode === 'chibi-asr',
+    onChatProcessStart
+  )
+
   // Whisper音声認識フック
   const whisperSpeech = useWhisperRecognition(onChatProcessStart)
 
@@ -52,11 +58,13 @@ export function useVoiceRecognition({
   // ----- 現在のモードに基づいて適切なフックを選択 -----
   const currentHook = realtimeAPIMode
     ? realtimeAPI
-    : speechRecognitionMode === 'whisper'
-      ? whisperSpeech
-      : speechRecognitionMode === 'live-transcription'
-        ? liveTranscription
-        : browserSpeech
+    : speechRecognitionMode === 'chibi-asr'
+      ? chibiSpeech
+      : speechRecognitionMode === 'whisper'
+        ? whisperSpeech
+        : speechRecognitionMode === 'live-transcription'
+          ? liveTranscription
+          : browserSpeech
 
   // ----- currentHookの関数参照をrefで保持（依存配列からcurrentHookを除去するため） -----
   const currentHookRef = useRef({
@@ -316,12 +324,13 @@ export function useVoiceRecognition({
         await currentHookRef.current.stopListening()
 
         const settings = settingsStore.getState()
-        const isLiveTranscription =
+        // これらのモードは録音終了後にフック内で確定結果を送信する。
+        const sendsTranscriptOnStop =
           !settings.realtimeAPIMode &&
-          settings.speechRecognitionMode === 'live-transcription'
+          (settings.speechRecognitionMode === 'live-transcription' ||
+            settings.speechRecognitionMode === 'chibi-asr')
 
-        // ライブ文字起こしはstopListening内で確定結果を送信する。
-        if (message && !isLiveTranscription) {
+        if (message && !sendsTranscriptOnStop) {
           // chatProcessing を true に設定
           homeStore.setState({ chatProcessing: true })
           // メッセージを空にする
