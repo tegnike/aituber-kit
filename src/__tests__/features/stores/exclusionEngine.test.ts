@@ -239,21 +239,24 @@ describe('排他エンジン (computeExclusions)', () => {
   })
 
   describe('Rule 10: speechRecognition-whisper', () => {
-    it('whisperモードでタイムアウト系がリセットされる', () => {
-      const prev = createBaseState({
-        initialSpeechTimeout: 5.0,
-        noSpeechTimeout: 5.0,
-        showSilenceProgressBar: true,
-        continuousMicListeningMode: true,
-      })
-      const incoming = { speechRecognitionMode: 'whisper' as const }
-      const { corrections } = computeExclusions(incoming, prev)
+    it.each(['whisper', 'chibi-asr'] as const)(
+      '%sモードでタイムアウト系がリセットされる',
+      (speechRecognitionMode) => {
+        const prev = createBaseState({
+          initialSpeechTimeout: 5.0,
+          noSpeechTimeout: 5.0,
+          showSilenceProgressBar: true,
+          continuousMicListeningMode: true,
+        })
+        const incoming = { speechRecognitionMode }
+        const { corrections } = computeExclusions(incoming, prev)
 
-      expect(corrections.initialSpeechTimeout).toBe(0)
-      expect(corrections.noSpeechTimeout).toBe(0)
-      expect(corrections.showSilenceProgressBar).toBe(false)
-      expect(corrections.continuousMicListeningMode).toBe(false)
-    })
+        expect(corrections.initialSpeechTimeout).toBe(0)
+        expect(corrections.noSpeechTimeout).toBe(0)
+        expect(corrections.showSilenceProgressBar).toBe(false)
+        expect(corrections.continuousMicListeningMode).toBe(false)
+      }
+    )
 
     it('live-transcriptionモードではタイムアウト系を維持する', () => {
       const prev = createBaseState({

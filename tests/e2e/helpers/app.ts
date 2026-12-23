@@ -25,7 +25,7 @@ const defaultSettingsState: PersistedSettings = {
   showControlPanel: true,
   modelType: 'pngtuber',
   selectAIService: 'openai',
-  selectAIModel: 'gpt-4o',
+  selectAIModel: 'gpt-6-luna',
   enableMultiModal: true,
   youtubeMode: false,
   youtubePlaying: false,

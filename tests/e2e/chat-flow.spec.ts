@@ -45,7 +45,7 @@ test('sends a user message and renders the mocked assistant response', async ({
     expect.objectContaining({
       stream: true,
       aiService: 'openai',
-      model: 'gpt-4o',
+      model: 'gpt-6-luna',
     })
   )
   expect(apiMocks.aiRequests[0].messages?.[0]).toEqual(
@@ -127,7 +127,7 @@ test('sends pasted image attachment as multimodal text and image content', async
     expect.objectContaining({
       stream: true,
       aiService: 'openai',
-      model: 'gpt-4o',
+      model: 'gpt-6-luna',
     })
   )
 

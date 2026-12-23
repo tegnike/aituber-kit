@@ -17,8 +17,10 @@ import {
   generateText,
   ModelMessage,
   createProviderRegistry,
-  LanguageModel,
+  defaultSettingsMiddleware,
+  wrapLanguageModel,
 } from 'ai'
+import { getDefaultReasoningOptions } from './providerOptionsBuilder'
 import { VercelAIService } from '@/features/constants/settings'
 
 /**
@@ -147,9 +149,17 @@ export function getLanguageModel(
   registry: AIRegistry,
   service: VercelAIService,
   model: string
-): LanguageModel {
+) {
   const modelId = `${service}:${model}`
-  return registry.languageModel(modelId as `${string}:${string}`)
+  const languageModel = registry.languageModel(modelId as `${string}:${string}`)
+  const providerOptions = getDefaultReasoningOptions(service, model)
+  if (!providerOptions) return languageModel
+
+  // YouTubeの各ステップにも既定値を適用し、会話で指定した推論レベルは優先する。
+  return wrapLanguageModel({
+    model: languageModel,
+    middleware: defaultSettingsMiddleware({ settings: { providerOptions } }),
+  })
 }
 
 /**

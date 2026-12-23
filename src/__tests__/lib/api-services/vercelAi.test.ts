@@ -139,6 +139,35 @@ describe('vercelAi service helpers', () => {
   })
 
   describe('getLanguageModel', () => {
+    it('defaults Luna to none for calls without options, including the YouTube workflow', async () => {
+      const doGenerate = jest.fn()
+      const doStream = jest.fn()
+      mockLanguageModel.mockReturnValue({ doGenerate, doStream })
+      const model = getLanguageModel(
+        mockRegistry as any,
+        'openai',
+        'gpt-6-luna'
+      )
+
+      await model.doGenerate({ prompt: [] })
+      expect(doGenerate).toHaveBeenCalledWith({
+        prompt: [],
+        providerOptions: { openai: { reasoningEffort: 'none' } },
+      })
+
+      const providerOptions = {
+        openai: { reasoningEffort: 'high', reasoningSummary: 'detailed' },
+      }
+      await model.doStream({ prompt: [], providerOptions })
+      expect(doStream).toHaveBeenCalledWith({ prompt: [], providerOptions })
+    })
+
+    it('does not apply OpenAI defaults to another provider with the same model name', () => {
+      expect(getLanguageModel(mockRegistry as any, 'azure', 'gpt-6-luna')).toBe(
+        'mock-model'
+      )
+    })
+
     it('retrieves model from registry using modelId', () => {
       const model = getLanguageModel(mockRegistry as any, 'openai', 'gpt-4o')
       expect(mockLanguageModel).toHaveBeenCalledWith('openai:gpt-4o')

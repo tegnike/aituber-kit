@@ -34,6 +34,7 @@ const StandardMessageInputContainer = ({
   const {
     userMessage,
     isListening,
+    isProcessing,
     silenceTimeoutRemaining,
     handleInputChange,
     handleSendMessage,
@@ -45,8 +46,7 @@ const StandardMessageInputContainer = ({
 
   // 常時マイク入力モードの切り替え
   const toggleContinuousMode = () => {
-    // Whisperモードの場合は常時マイク入力モードを使用できない
-    if (speechRecognitionMode === 'whisper') return
+    if (speechRecognitionMode !== 'browser') return
 
     // 現在のモードを反転して設定
     settingsStore.setState({
@@ -59,6 +59,7 @@ const StandardMessageInputContainer = ({
       focusOnMount={focusOnMount}
       userMessage={userMessage}
       isMicRecording={isListening}
+      isTranscribing={speechRecognitionMode === 'chibi-asr' && isProcessing}
       onChangeUserMessage={handleInputChange}
       onClickMicButton={toggleListening}
       onClickSendButton={handleSendMessage}

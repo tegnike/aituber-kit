@@ -14,6 +14,7 @@ import { z } from 'zod'
 
 import { AIService } from '@/features/constants/settings'
 import { isMultiModalModel } from '@/features/constants/aiModels'
+import { getDefaultReasoningOptions } from '@/lib/api-services/providerOptionsBuilder'
 import { withAccessPolicy } from '@/lib/accessPolicy/withAccessPolicy'
 import type { PolicyGate } from '@/lib/accessPolicy/withAccessPolicy'
 import { routePolicies } from '@/lib/accessPolicy/routePolicies'
@@ -254,6 +255,7 @@ export async function createSlideLine(
             ],
           },
         ],
+        providerOptions: getDefaultReasoningOptions(aiService, model),
         output: 'no-schema',
       })
     }

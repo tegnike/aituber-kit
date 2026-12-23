@@ -3,7 +3,10 @@ import settingsStore from '@/features/stores/settings'
 import { settingsControlClass } from '@/components/settings/formStyles'
 import { ToggleSwitch } from '../toggleSwitch'
 import Image from 'next/image'
-import { WhisperTranscriptionModel } from '@/features/constants/settings'
+import {
+  SpeechRecognitionMode,
+  WhisperTranscriptionModel,
+} from '@/features/constants/settings'
 import { Link } from '../link'
 import { getOpenAIWhisperModels } from '@/features/constants/aiModels'
 import { KeyboardShortcutInput } from '@/components/settings/KeyboardShortcutInput'
@@ -80,22 +83,25 @@ const SpeechInput = () => {
             value={speechRecognitionMode}
             onChange={(e) =>
               settingsStore.setState({
-                speechRecognitionMode: e.target.value as
-                  | 'browser'
-                  | 'whisper'
-                  | 'live-transcription',
+                speechRecognitionMode: e.target.value as SpeechRecognitionMode,
               })
             }
             disabled={isSpeechModeSwitchDisabled}
             data-testid="speech-recognition-mode-select"
           >
             <option value="browser">{t('BrowserSpeechRecognition')}</option>
+            <option value="chibi-asr">{t('ChibiAsrSpeechRecognition')}</option>
             <option value="whisper">{t('WhisperSpeechRecognition')}</option>
             <option value="live-transcription">
               {t('LiveTranscriptionSpeechRecognition')}
             </option>
           </select>
         </div>
+        {speechRecognitionMode === 'chibi-asr' && (
+          <div className="my-4 text-sm whitespace-pre-wrap">
+            {t('ChibiAsrInfo')}
+          </div>
+        )}
         {isLiveTranscriptionMode && (
           <div className="my-4 text-sm whitespace-pre-wrap">
             {t('LiveTranscriptionInfo')}

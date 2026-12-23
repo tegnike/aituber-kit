@@ -1,6 +1,7 @@
 /** @jest-environment node */
 
 import { createMocks } from 'node-mocks-http'
+import { generateObject } from 'ai'
 import formidable from 'formidable'
 import fs from 'fs'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
@@ -78,7 +79,7 @@ describe('API Route slide conversion access', () => {
               folderName: ['slides'],
               aiService: [aiService],
               apiKey: [apiKey],
-              model: ['gpt-4o'],
+              model: ['gpt-6-luna'],
               selectLanguage: ['en'],
               enableMultiModal: ['true'],
             },
@@ -118,6 +119,13 @@ describe('API Route slide conversion access', () => {
       process.env.APIROUTE_API_KEY = 'unused-server-key'
       const res = await convert('client-test-key', service)
       expect(res._getStatusCode()).toBe(200)
+      expect(
+        jest.mocked(generateObject).mock.calls[0][0].providerOptions
+      ).toEqual(
+        service === 'openai'
+          ? { openai: { reasoningEffort: 'none' } }
+          : undefined
+      )
       expect(
         service === 'apiroute' ? createOpenAICompatible : createOpenAI
       ).toHaveBeenCalledWith(
