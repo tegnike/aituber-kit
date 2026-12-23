@@ -91,7 +91,7 @@ export function useChibiRecognition(
         const id = toast.addToast({
           type: 'info',
           message: t('Toasts.ChibiAsrProcessing'),
-          duration: 120000,
+          duration: 0, // 読み込みと認識が終わるか、キャンセルされるまで表示する。
         })
         const dismiss = () => {
           if (id) toast.removeToast(id)

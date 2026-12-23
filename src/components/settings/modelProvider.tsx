@@ -37,6 +37,10 @@ const ModelProvider = () => {
   )
 
   const serviceConfigs = getServiceConfigByKey(t)
+  // OpenAIのGPT-6系では推論レベルがnoneでもSDKがtemperatureを送信しない。
+  const temperatureUnavailable =
+    state.selectAIService === 'openai' &&
+    /^gpt-6(?:[.-]|$)/.test(state.selectAIModel)
 
   const renderServiceConfiguration = () => {
     const { selectAIService } = state
@@ -515,21 +519,29 @@ const ModelProvider = () => {
 
                 <div className="border-t border-gray-300 pt-6 my-6">
                   <div className="my-4 text-xl font-bold">
-                    {t('Temperature')}: {state.temperature.toFixed(2)}
+                    {t('Temperature')}
+                    {!temperatureUnavailable &&
+                      `: ${state.temperature.toFixed(2)}`}
                   </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={2}
-                    step={0.01}
-                    value={state.temperature}
-                    className="mt-2 mb-4 input-range"
-                    onChange={(e) =>
-                      settingsStore.setState({
-                        temperature: parseFloat(e.target.value),
-                      })
-                    }
-                  />
+                  {temperatureUnavailable ? (
+                    <DisabledSettingNote>
+                      {t('TemperatureUnavailable')}
+                    </DisabledSettingNote>
+                  ) : (
+                    <input
+                      type="range"
+                      min={0}
+                      max={2}
+                      step={0.01}
+                      value={state.temperature}
+                      className="mt-2 mb-4 input-range"
+                      onChange={(e) =>
+                        settingsStore.setState({
+                          temperature: parseFloat(e.target.value),
+                        })
+                      }
+                    />
+                  )}
                 </div>
                 <div className="my-6">
                   <div className="my-4 text-xl font-bold">{t('MaxTokens')}</div>

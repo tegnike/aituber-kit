@@ -17,7 +17,7 @@ import {
   GAME_COMMENTARY_INTERVAL,
   GAME_COMMENTARY_CONTEXT_COUNT,
 } from '@/features/gameCommentary/gameCommentaryTypes'
-import { isMultiModalModel } from '@/features/constants/aiModels'
+import { isMultiModalAvailable } from '@/features/constants/aiModels'
 
 const RESIZE_WIDTH_OPTIONS = [
   { value: 512, label: '512px' },
@@ -78,9 +78,14 @@ const GameCommentarySettings = () => {
     presenceDetectionEnabled
 
   // マルチモーダル対応チェック
-  const selectAIService = settingsStore((s) => s.selectAIService)
-  const selectAIModel = settingsStore((s) => s.selectAIModel)
-  const isMultiModal = isMultiModalModel(selectAIService, selectAIModel)
+  const isMultiModal = settingsStore((s) =>
+    isMultiModalAvailable(
+      s.selectAIService,
+      s.selectAIModel,
+      s.enableMultiModal,
+      s.customModel
+    )
+  )
 
   // キャプチャ状態チェック
   const captureStatus = homeStore((s) => s.captureStatus)

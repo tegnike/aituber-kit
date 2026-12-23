@@ -20,6 +20,7 @@ export const Toast = ({
   const { t } = useTranslation()
 
   useEffect(() => {
+    if (duration === 0) return
     const timer = setTimeout(() => {
       onClose()
     }, duration)
