@@ -39,7 +39,9 @@ export const VoiceEngineSelector = ({
           <option value="google">{t('UsingGoogleTTS')}</option>
           <option value="stylebertvits2">{t('UsingStyleBertVITS2')}</option>
           <option value="aivis_speech">{t('UsingAivisSpeech')}</option>
-          <option value="aivis_cloud_api">{t('UsingAivisCloudAPI')}</option>
+          {!isDemoMode() && (
+            <option value="aivis_cloud_api">{t('UsingAivisCloudAPI')}</option>
+          )}
           <option value="gsvitts">{t('UsingGSVITTS')}</option>
           <option value="elevenlabs">{t('UsingElevenLabs')}</option>
           <option value="cartesia">{t('UsingCartesia')}</option>

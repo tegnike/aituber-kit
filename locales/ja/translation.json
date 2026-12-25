@@ -179,6 +179,7 @@
   "UsingKoeiromap": "Koeiromapを使用する",
   "KoeiromapInfo": "KoemotionのKoeiromap APIを使用しています。日本語のみに対応しています。詳しくは下記をご覧ください。",
   "UsingChibiTts": "chibi-ttsを使用する",
+  "NikechanTtsInfo": "AIニケちゃんの声で日本語をブラウザ内で読み上げます。初回はこのサイトからモデルと辞書（合計約10 MB）をダウンロードします。APIキーは不要です。",
   "ChibiTtsInfo": "日本語の文章をブラウザ内で読み上げます。APIキーは不要です。初回はHugging Faceから読み辞書とモデルをダウンロードします（合計約10〜12 MB）。HTTPSまたはlocalhostでご利用ください。",
   "ChibiTtsModel": "音声モデル",
   "ChibiTtsVoice": "話者",

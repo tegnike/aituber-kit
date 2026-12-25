@@ -182,7 +182,7 @@ describe('Voice Settings', () => {
     })
   })
 
-  it('offers the two built-in chibi-tts models and voices independently', () => {
+  it('offers both chibi-tts models and all three voices', () => {
     mockSettingsStore.mockImplementation((selector) =>
       selector({
         ...defaultVoiceState,
@@ -202,6 +202,7 @@ describe('Voice Settings', () => {
     expect(Array.from(voice.options, (option) => option.value)).toEqual([
       'mio',
       'yamato',
+      'nikechan',
     ])
     fireEvent.change(model, { target: { value: 'int8' } })
     fireEvent.change(voice, { target: { value: 'yamato' } })

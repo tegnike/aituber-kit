@@ -15,12 +15,15 @@ export const ChibiTtsSettings = () => {
 
   return (
     <>
-      <p className="my-2 text-sm">{t('ChibiTtsInfo')}</p>
+      <p className="my-2 text-sm">
+        {t(voice === 'nikechan' ? 'NikechanTtsInfo' : 'ChibiTtsInfo')}
+      </p>
       <label className="mt-4 block">
         <span className="mb-2 block font-bold">{t('ChibiTtsModel')}</span>
         <select
           className={settingsControlClass.compact}
-          value={model}
+          value={voice === 'nikechan' ? 'int4' : model}
+          disabled={voice === 'nikechan'}
           onChange={(e) =>
             settingsStore.setState({
               chibiTtsModel: normalizeChibiTtsModel(e.target.value),
@@ -42,6 +45,9 @@ export const ChibiTtsSettings = () => {
           onChange={(e) =>
             settingsStore.setState({
               chibiTtsVoice: normalizeChibiTtsVoice(e.target.value),
+              ...(e.target.value === 'nikechan'
+                ? { chibiTtsModel: 'int4' as const }
+                : {}),
             })
           }
         >

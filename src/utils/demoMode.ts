@@ -17,8 +17,13 @@ export function restrictDemoVoiceSettings<T extends VoiceSettings>(
     liveMode: false,
     realtimeAPIMode: false,
     audioMode: false,
-    ...(state.selectVoice === 'openai'
-      ? { selectVoice: 'aivis_cloud_api' }
+    ...(state.selectVoice === 'openai' ||
+    state.selectVoice === 'aivis_cloud_api'
+      ? {
+          selectVoice: 'chibi-tts',
+          chibiTtsVoice: 'nikechan',
+          chibiTtsModel: 'int4',
+        }
       : {}),
   }
 }

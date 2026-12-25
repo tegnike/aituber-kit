@@ -41,6 +41,15 @@ describe('/api/tts-aivis-cloud-api', () => {
     apiKey: VALID_API_KEY,
   }
 
+  it('blocks legacy demo requests before contacting Aivis Cloud', async () => {
+    process.env.NEXT_PUBLIC_DEMO_MODE = 'true'
+    process.env.AIVIS_CLOUD_API_KEY = VALID_API_KEY
+    const res = createMockRes()
+    await handler(createMockReq({ body: validBody }), res)
+    expect(res._status).toBe(403)
+    expect(mockAxiosPost).not.toHaveBeenCalled()
+  })
+
   it('should respond 400 when API key is missing', async () => {
     const req = createMockReq({
       body: { text: 'test', modelUuid: VALID_UUID },

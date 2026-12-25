@@ -1,3 +1,4 @@
+import { isDemoMode } from '@/utils/demoMode'
 import { logger } from '@/lib/logger'
 import type { NextApiRequest, NextApiResponse } from 'next'
 import axios from 'axios'
@@ -81,6 +82,10 @@ interface RequestBody {
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
+  if (isDemoMode())
+    return res
+      .status(403)
+      .json({ error: 'Aivis Cloud is disabled in demo mode' })
   const {
     text,
     modelUuid,

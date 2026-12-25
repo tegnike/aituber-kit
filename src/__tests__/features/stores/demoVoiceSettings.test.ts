@@ -11,7 +11,7 @@ afterEach(() => {
   settingsStore.setState(initialState, true)
   localStorage.clear()
 })
-test('demo rejects mode changes without changing external agent or Aivis settings', () => {
+test('demo rejects mode changes and replaces legacy voices without changing the agent', () => {
   settingsStore.setState({
     selectAIService: 'custom-api',
     selectVoice: 'aivis_cloud_api',
@@ -20,10 +20,10 @@ test('demo rejects mode changes without changing external agent or Aivis setting
     settingsStore.setState({ [mode]: true })
     expect(settingsStore.getState()[mode]).toBe(false)
     expect(settingsStore.getState().selectAIService).toBe('custom-api')
-    expect(settingsStore.getState().selectVoice).toBe('aivis_cloud_api')
+    expect(settingsStore.getState().selectVoice).toBe('chibi-tts')
   }
   settingsStore.setState({ selectVoice: 'openai' })
-  expect(settingsStore.getState().selectVoice).toBe('aivis_cloud_api')
+  expect(settingsStore.getState().selectVoice).toBe('chibi-tts')
 })
 test('persisted demo settings cannot restore disabled voice modes', async () => {
   localStorage.setItem(
@@ -45,7 +45,9 @@ test('persisted demo settings cannot restore disabled voice modes', async () => 
     liveMode: false,
     realtimeAPIMode: false,
     audioMode: false,
-    selectVoice: 'aivis_cloud_api',
+    selectVoice: 'chibi-tts',
+    chibiTtsModel: 'int4',
+    chibiTtsVoice: 'nikechan',
     selectAIService: 'custom-api',
     youtubeMode: true,
   })
@@ -71,6 +73,45 @@ test.each([
     )
     await settingsStore.persist.rehydrate()
     expect(settingsStore.getState().selectAIService).toBe(expectedService)
-    expect(settingsStore.getState().selectVoice).toBe('aivis_cloud_api')
+    expect(settingsStore.getState().selectVoice).toBe('chibi-tts')
   }
 )
+
+test.each(['ja', 'en'] as const)(
+  'migrates saved Aivis settings for %s',
+  async (selectLanguage) => {
+    localStorage.setItem(
+      'aitube-kit-settings',
+      JSON.stringify({
+        version: CURRENT_SETTINGS_VERSION,
+        state: {
+          selectLanguage,
+          selectVoice: 'aivis_cloud_api',
+          chibiTtsModel: 'int8',
+          chibiTtsVoice: 'yamato',
+        },
+      })
+    )
+    await settingsStore.persist.rehydrate()
+    expect(settingsStore.getState()).toMatchObject({
+      selectVoice: selectLanguage === 'ja' ? 'chibi-tts' : 'google',
+      chibiTtsModel: 'int4',
+      chibiTtsVoice: 'nikechan',
+    })
+  }
+)
+test('keeps an explicit chibi preset and permits Aivis outside the demo', () => {
+  settingsStore.setState({
+    selectLanguage: 'ja',
+    selectVoice: 'chibi-tts',
+    chibiTtsModel: 'int8',
+    chibiTtsVoice: 'yamato',
+  })
+  expect(settingsStore.getState()).toMatchObject({
+    chibiTtsModel: 'int8',
+    chibiTtsVoice: 'yamato',
+  })
+  process.env.NEXT_PUBLIC_DEMO_MODE = 'false'
+  settingsStore.setState({ selectVoice: 'aivis_cloud_api' })
+  expect(settingsStore.getState().selectVoice).toBe('aivis_cloud_api')
+})
