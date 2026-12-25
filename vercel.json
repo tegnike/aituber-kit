@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "https://aicu.jp/aituber/", "permanent": false },
+    { "source": "/:path*", "destination": "https://aicu.jp/aituber/:path*", "permanent": false }
+  ]
+}
