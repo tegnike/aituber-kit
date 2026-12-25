@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "mkdir -p .vercel-redirect && echo 'Moved to https://aicu.jp/aituber/' > .vercel-redirect/index.html",
+  "outputDirectory": ".vercel-redirect",
   "redirects": [
     { "source": "/", "destination": "https://aicu.jp/aituber/", "permanent": false },
     { "source": "/:path*", "destination": "https://aicu.jp/aituber/:path*", "permanent": false }
